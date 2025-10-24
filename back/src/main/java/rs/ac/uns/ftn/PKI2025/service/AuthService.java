@@ -143,4 +143,39 @@ public class AuthService {
                 ))
                 .build();
     }
+
+    @Transactional
+    public void logout(String presentedRefreshToken) {
+        // 1) Proveri da je validan REFRESH token
+        final Claims claims;
+        try {
+            claims = jwtService.parseRefreshClaims(presentedRefreshToken);
+        } catch (JwtException | IllegalArgumentException e) {
+            // Idempotentno: ne odajemo previše; može 401 ili 200 OK
+            throw new BadCredentialsException("Invalid or malformed refresh token");
+        }
+
+        // 2) Osiguraj da je baš refresh
+        Object type = claims.get("type");
+        if (!"refresh".equals(String.valueOf(type))) {
+            throw new BadCredentialsException("Not a refresh token");
+        }
+
+        // 3) Nađi u bazi i opozovi
+        String hash = jwtService.hash(presentedRefreshToken);
+        RefreshToken stored = refreshTokenRepository.findByTokenHash(hash)
+                .orElseThrow(() -> new BadCredentialsException("Unknown refresh token"));
+
+        if (!stored.isRevoked()) {
+            stored.setRevoked(true);
+            refreshTokenRepository.save(stored);
+        }
+    }
+
+    /** Opozovi sve AKTIVNE refresh tokene korisnika. */
+    @Transactional
+    public int logoutAll(Long userId) {
+        return refreshTokenRepository.revokeAllActiveByUserId(userId);
+    }
+
 }

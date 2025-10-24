@@ -1,5 +1,6 @@
 package rs.ac.uns.ftn.PKI2025.controller;
 
+import io.jsonwebtoken.Claims;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import rs.ac.uns.ftn.PKI2025.dto.LoginRequest;
 import rs.ac.uns.ftn.PKI2025.dto.LoginResponse;
 import rs.ac.uns.ftn.PKI2025.dto.RegistrationRequest;
 import rs.ac.uns.ftn.PKI2025.entity.User;
+import rs.ac.uns.ftn.PKI2025.security.JwtService;
 import rs.ac.uns.ftn.PKI2025.service.AuthService;
 import rs.ac.uns.ftn.PKI2025.service.UserService;
 
@@ -22,10 +24,12 @@ public class AuthController {
 
     private final UserService userService;
     private final AuthService authService;
+    private final JwtService jwtService;
 
-    public AuthController(UserService userService, AuthService authService) {
+    public AuthController(UserService userService, AuthService authService, JwtService jwtService) {
         this.userService = userService;
         this.authService = authService;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/register")
@@ -92,5 +96,47 @@ public class AuthController {
                     .body(Map.of("error", "Server error"));
         }
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestBody Map<String, String> body) {
+        String refreshToken = body.get("refreshToken");
+        if (refreshToken == null || refreshToken.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Missing refreshToken"));
+        }
+        try {
+            authService.logout(refreshToken);
+            return ResponseEntity.ok(Map.of("message", "Logged out"));
+        } catch (BadCredentialsException e) {
+            // Ako želiš idempotentno ponašanje:
+            // return ResponseEntity.ok(Map.of("message", "Logged out"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid refresh token"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Server error"));
+        }
+    }
+
+    /**
+     * Logout sa strane korisnika za SVE njegove refresh tokene.
+     * Možeš da tražiš access token (Authorization header) i iz njega pročitaš userId,
+     * ili da primiš userId u body-ju ako je admin endpoint. Ovde ću pokazati varijantu sa access token-om.
+     */
+    @PostMapping("/logout-all")
+    public ResponseEntity<?> logoutAll(@RequestHeader(name = "Authorization", required = false) String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Missing access token"));
+        }
+        try {
+            // Pročitaj claims iz ACCESS tokena
+            String access = authHeader.substring(7);
+            Claims claims = jwtService.parseAccessClaims(access);
+
+            Long userId = Long.parseLong(claims.getSubject());
+            int revoked = authService.logoutAll(userId);
+            return ResponseEntity.ok(Map.of("message", "Logged out from all devices", "revoked", revoked));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid access token"));
+        }
+    }
+
 
 }
