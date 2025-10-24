@@ -1,0 +1,71 @@
+<div class="container mx-auto p-4">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold">Sertifikati</h2>
+    <div class="flex gap-2">
+      <a routerLink="/certificates/issue/root" class="btn">+ Root</a>
+      <a routerLink="/certificates/issue/intermediate" class="btn">+ Intermediate</a>
+      <a routerLink="/certificates/issue/end-entity" class="btn">+ End-Entity</a>
+      <button class="btn" (click)="refresh()">Osveži</button>
+    </div>
+  </div>
+
+  <table class="min-w-full text-sm" *ngIf="!loading; else loadingTpl">
+    <thead>
+      <tr class="text-left border-b">
+        <th class="py-2 pr-4">ID</th>
+        <th class="py-2 pr-4">Type</th>
+        <th class="py-2 pr-4">Subject CN</th>
+        <th class="py-2 pr-4">Issuer</th>
+        <th class="py-2 pr-4">Valid From</th>
+        <th class="py-2 pr-4">Valid To</th>
+        <th class="py-2 pr-4">Revoked</th>
+        <th class="py-2 pr-4">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of items" class="border-b hover:bg-gray-50">
+        <td class="py-2 pr-4">{{ c.id }}</td>
+        <td class="py-2 pr-4">{{ c.type }}</td>
+        <td class="py-2 pr-4">{{ c.subjectCN }}</td>
+        <td class="py-2 pr-4">{{ c.issuerCN }}</td>
+        <td class="py-2 pr-4">{{ c.validFrom | date:'short' }}</td>
+        <td class="py-2 pr-4">{{ c.validTo | date:'short' }}</td>
+        <td class="py-2 pr-4">
+          <span *ngIf="c.revoked; else notRevoked" class="px-2 py-1 rounded bg-red-100 text-red-700 text-xs">
+            Revoked
+          </span>
+          <ng-template #notRevoked>
+            <span class="px-2 py-1 rounded bg-green-100 text-green-700 text-xs">Active</span>
+          </ng-template>
+        </td>
+        <td class="py-2 pr-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button class="btn" (click)="download(c.id, 'p12')" [disabled]="!canExport(c)">P12</button>
+            <button class="btn" (click)="download(c.id, 'jks')" [disabled]="!canExport(c)">JKS</button>
+
+            <!-- Revoke UI -->
+            <ng-container *ngIf="!c.revoked; else revokedBadge">
+              <select class="input" [(ngModel)]="revocationReasons[c.serialNumber]">
+                <option [ngValue]="undefined" disabled selected>Reason…</option>
+                <option *ngFor="let r of allowedReasons" [value]="r">{{ r }}</option>
+              </select>
+              <button class="btn btn-danger"
+                      (click)="revoke(c.serialNumber)"
+                      [disabled]="!revocationReasons[c.serialNumber]">
+                Revoke
+              </button>
+            </ng-container>
+
+            <ng-template #revokedBadge>
+              <span class="text-xs text-red-600">Cannot export/reissue</span>
+            </ng-template>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #loadingTpl>
+    <div>Loading...</div>
+  </ng-template>
+</div>

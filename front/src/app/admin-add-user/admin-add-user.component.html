@@ -1,0 +1,25 @@
+<div class="add-user-container">
+  <h2>Add CA User</h2>
+
+  <form [formGroup]="addUserForm" (ngSubmit)="onSubmit()">
+    <label>Email:</label>
+    <input type="email" formControlName="email" />
+
+    <label>Password:</label>
+    <input type="password" formControlName="password" />
+
+    <label>First Name:</label>
+    <input type="text" formControlName="firstName" />
+
+    <label>Last Name:</label>
+    <input type="text" formControlName="lastName" />
+
+    <label>Organization:</label>
+    <input type="text" formControlName="organization" />
+
+    <button type="submit" [disabled]="loading">Create CA User</button>
+  </form>
+
+  <p *ngIf="message" class="success">{{ message }}</p>
+  <p *ngIf="error" class="error">{{ error }}</p>
+</div>

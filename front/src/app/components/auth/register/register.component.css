@@ -1,0 +1,185 @@
+/* Wrapper and neutral background */
+.register-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f5f6f8;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, "Helvetica Neue", Arial;
+  padding: 24px;
+}
+
+/* Card */
+.register-card {
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+  width: 100%;
+  max-width: 520px;
+  text-align: left;
+}
+
+.register-card h2 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+}
+
+/* Labels + inputs layout */
+.form-group label {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #374151;
+}
+
+.form-group {
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.half-width { flex: 1; }
+
+/* Inputs */
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  background-color: #fff;
+  outline: none;
+  box-sizing: border-box;
+}
+
+input::placeholder { color: #9ca3af; }
+
+input:focus {
+  border-color: #6b7280;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.06);
+}
+
+/* password input + toggle */
+.password-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-input .toggle-visibility {
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.password-input .toggle-visibility:hover {
+  background: #f3f4f6;
+}
+
+/* checklist */
+.pw-criteria {
+  list-style: none;
+  margin: 8px 0 0 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.pw-criteria li {
+  padding: 6px 8px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ok state */
+.pw-criteria li.ok {
+  color: #065f46;
+  border-color: #bbf7d0;
+  background: #ecfdf5;
+  font-weight: 600;
+}
+
+/* strength bar */
+.strength-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 8px;
+  background: #eef2f7;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e6e9ee;
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 220ms ease;
+  background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); /* left->right color hints */
+}
+
+/* text label next to bar */
+.strength-label {
+  width: 100px;
+  font-size: 13px;
+  color: #374151;
+  text-align: right;
+}
+
+/* errors */
+.error small {
+  color: #dc2626;
+  font-size: 12px;
+  display: block;
+  margin-top: 6px;
+}
+
+/* submit button */
+button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background-color: #111827;
+  color: #fff;
+  font-size: 15px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+button[disabled] {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* feedback message */
+.message {
+  margin-top: 12px;
+  color: #111827;
+  font-weight: 500;
+  text-align: center;
+}

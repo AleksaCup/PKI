@@ -1,0 +1,6 @@
+.input { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: .5rem; }
+.btn { background: #2563eb; color: #fff; padding: .5rem .75rem; border-radius: .5rem; text-decoration: none; display: inline-block; }
+.btn:hover { background: #1e40af; }
+.btn-danger { background: #dc2626; }
+.btn-danger:hover { background: #b91c1c; }
+.container { max-width: 960px; }

@@ -1,0 +1,36 @@
+package rs.ac.uns.ftn.PKI2025.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import rs.ac.uns.ftn.PKI2025.entity.Certificate;
+import rs.ac.uns.ftn.PKI2025.entity.CertificateType;
+
+import java.time.LocalDateTime;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class CertificateDTO {
+    private Long id;
+    private String serialNumber;
+    private CertificateType type;
+    private String subjectCN;
+    private String issuerCN;
+    private LocalDateTime validFrom;
+    private LocalDateTime validTo;
+    private boolean revoked;
+
+    public static CertificateDTO fromEntity(Certificate c) {
+        return new CertificateDTO(
+                c.getId(),
+                c.getSerialNumber(),
+                c.getType(),
+                c.getSubjectCN(),
+                c.getIssuerCN(),
+                c.getValidFrom(),
+                c.getValidTo(),
+                c.isRevoked()
+        );
+    }
+}

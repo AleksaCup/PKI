@@ -1,0 +1,56 @@
+package rs.ac.uns.ftn.PKI2025.crypto;
+
+import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.openssl.PEMKeyPair;
+import org.bouncycastle.openssl.PEMParser;
+import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+
+import java.io.FileReader;
+import java.security.KeyPair;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.cert.X509Certificate;
+
+public final class PemUtils {
+
+    private PemUtils() {}
+
+    public static X509Certificate readX509(String pemPath) {
+        try (PEMParser p = new PEMParser(new FileReader(pemPath))) {
+            Object o = p.readObject();
+            if (o instanceof X509CertificateHolder holder) {
+                return new JcaX509CertificateConverter().setProvider("BC").getCertificate(holder);
+            }
+            throw new IllegalStateException("Unexpected object in X509 PEM: " + o);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read X509 from: " + pemPath, e);
+        }
+    }
+
+    public static PrivateKey readPrivateKey(String pemPath) {
+        try (PEMParser p = new PEMParser(new FileReader(pemPath))) {
+            Object o = p.readObject();
+            JcaPEMKeyConverter conv = new JcaPEMKeyConverter().setProvider("BC");
+            if (o instanceof PEMKeyPair kpair) {
+                return conv.getKeyPair(kpair).getPrivate();
+            } else if (o instanceof PrivateKeyInfo pki) {
+                return conv.getPrivateKey(pki);
+            }
+            throw new IllegalStateException("Unexpected object in KEY PEM: " + o);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read PrivateKey from: " + pemPath, e);
+        }
+    }
+
+    public static PublicKey readPublicKeyFromCert(String certPemPath) {
+        return readX509(certPemPath).getPublicKey();
+    }
+
+    public static KeyPair readKeyPair(String privPemPath, String certPemPath) {
+        PrivateKey priv = readPrivateKey(privPemPath);
+        PublicKey pub = readPublicKeyFromCert(certPemPath);
+        return new KeyPair(pub, priv);
+    }
+}

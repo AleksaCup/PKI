@@ -1,0 +1,33 @@
+<div class="container mx-auto max-w-3xl p-4">
+  <!-- Certificate type selector -->
+  <div class="mb-4">
+    <label class="block font-semibold mb-1">Certificate Type</label>
+    <select class="input" [ngModel]="selectedType" (ngModelChange)="onTypeChange($event)">
+      <option value="ROOT">ROOT</option>
+      <option value="INTERMEDIATE">INTERMEDIATE (CA)</option>
+      <option value="END_ENTITY">END-ENTITY</option>
+    </select>
+  </div>
+
+  <h2 class="text-xl font-semibold mb-4">Izdavanje ROOT sertifikata</h2>
+
+  <form (ngSubmit)="submit()" [formGroup]="form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <label>CN <input class="input" formControlName="cn" placeholder="FTN Root CA" /></label>
+    <label>O  <input class="input" formControlName="o" placeholder="FTN" /></label>
+    <label>OU <input class="input" formControlName="ou" placeholder="Security" /></label>
+    <label>C  <input class="input" formControlName="c" placeholder="RS" /></label>
+    <label>E  <input class="input" formControlName="e" type="email" placeholder="root@ftn.rs" /></label>
+
+    <label>Valid From <input class="input" formControlName="validFrom" type="datetime-local" /></label>
+    <label>Valid To   <input class="input" formControlName="validTo"   type="datetime-local" /></label>
+
+    <label>Organization <input class="input" formControlName="organization" /></label>
+    <label>Owner ID     <input class="input" formControlName="ownerId" type="number" /></label>
+    <label class="md:col-span-2">Storage Dir <input class="input" formControlName="storageDir" /></label>
+    <label class="md:col-span-2">RSA Key Size <input class="input" formControlName="rsaKeySize" type="number" /></label>
+
+    <div class="md:col-span-2 flex justify-end gap-2">
+      <button class="btn" [disabled]="issuing || form.invalid">Issue ROOT</button>
+    </div>
+  </form>
+</div>

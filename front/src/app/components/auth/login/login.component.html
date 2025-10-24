@@ -1,0 +1,83 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <!-- Left/aside panel -->
+    <aside class="auth-aside">
+      <div class="brand">
+        <div class="logo">🔐</div>
+        <h1>Welcome back</h1>
+        <p class="subtitle">Secure access to your PKI dashboard</p>
+      </div>
+
+      <ul class="bullets">
+        <li>JWT-based authentication</li>
+        <li>Email verification required</li>
+        <li>Role-aware dashboards</li>
+      </ul>
+
+      <div class="aside-footer">
+        <small>New here?</small>
+        <button class="linkish" (click)="goToRegister()">Create an account</button>
+      </div>
+    </aside>
+
+    <!-- Right/form panel -->
+    <section class="auth-form">
+      <h2>Sign in</h2>
+      <p class="hint">Use your email and password</p>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Email -->
+        <label class="field">
+          <span>Email</span>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="name@company.com"
+            autocomplete="email"
+            aria-describedby="emailHelp"
+          />
+          <small id="emailHelp" class="err"
+                 *ngIf="f['email'].invalid && (f['email'].dirty || f['email'].touched)">
+            <ng-container *ngIf="f['email'].errors?.['required']">Email is required.</ng-container>
+            <ng-container *ngIf="f['email'].errors?.['email']">Enter a valid email.</ng-container>
+          </small>
+        </label>
+
+        <!-- Password -->
+        <label class="field">
+          <span>Password</span>
+          <div class="pwd-wrap">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Your password"
+              autocomplete="current-password"
+            />
+            <button type="button" class="ghost" (click)="toggleShowPassword()">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          <small class="err"
+                 *ngIf="f['password'].invalid && (f['password'].dirty || f['password'].touched)">
+            Password is required.
+          </small>
+        </label>
+
+        <div class="row between">
+          <span class="spacer"></span>
+          <!-- <a class="muted" href="#" (click)="$event.preventDefault()">Forgot password?</a> -->
+        </div>
+
+        <button class="primary" type="submit" [disabled]="loginForm.invalid">Continue</button>
+      </form>
+
+      <p class="status" *ngIf="message">{{ message }}</p>
+
+      <div class="divider"><span>or</span></div>
+
+      <button class="outline" type="button" (click)="goToRegister()">
+        Create a new account
+      </button>
+    </section>
+  </div>
+</div>

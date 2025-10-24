@@ -1,0 +1,90 @@
+<div class="register-wrapper">
+  <div class="register-card">
+    <h2>Create Account</h2>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label>Email</label>
+        <input formControlName="email" type="email" placeholder="name@company.com" />
+        <div class="error" *ngIf="f['email'].invalid && f['email'].dirty">
+          <small *ngIf="f['email'].errors?.['required']">Email is required</small>
+          <small *ngIf="f['email'].errors?.['email']">Enter a valid email</small>
+        </div>
+      </div>
+
+      <!-- Names -->
+      <div class="form-row">
+        <div class="form-group half-width">
+          <label>First name</label>
+          <input formControlName="firstName" type="text" placeholder="First name" />
+          <div class="error" *ngIf="f['firstName'].invalid && f['firstName'].dirty">
+            <small>First name is required</small>
+          </div>
+        </div>
+        <div class="form-group half-width">
+          <label>Last name</label>
+          <input formControlName="lastName" type="text" placeholder="Last name" />
+          <div class="error" *ngIf="f['lastName'].invalid && f['lastName'].dirty">
+            <small>Last name is required</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organization -->
+      <div class="form-group">
+        <label>Organization</label>
+        <input formControlName="organization" type="text" placeholder="Organization" />
+        <div class="error" *ngIf="f['organization'].invalid && f['organization'].dirty">
+          <small>Organization is required</small>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-input">
+          <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Create password" />
+          <button type="button" (click)="toggleShowPassword()">{{ showPassword ? 'Hide' : 'Show' }}</button>
+        </div>
+
+        <ul class="pw-criteria">
+          <li [class.ok]="pwChecks.length">Minimum 8 characters</li>
+          <li [class.ok]="pwChecks.upper">Uppercase letter</li>
+          <li [class.ok]="pwChecks.lower">Lowercase letter</li>
+          <li [class.ok]="pwChecks.number">Number</li>
+          <li [class.ok]="pwChecks.special">Special character</li>
+        </ul>
+
+        <div class="strength-row">
+          <div class="strength-bar">
+            <div class="strength-fill" [style.width.%]="strength.percent" [attr.data-score]="strength.score"></div>
+          </div>
+          <div class="strength-label">{{ strength.label }}</div>
+        </div>
+
+        <div class="error" *ngIf="f['password'].invalid && f['password'].dirty">
+          <small *ngIf="f['password'].errors?.['required']">Password is required</small>
+          <small *ngIf="f['password'].errors?.['minRequirements']">Password does not meet requirements</small>
+        </div>
+      </div>
+
+      <!-- Confirm password -->
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="password-input">
+          <input [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" placeholder="Repeat password" />
+          <button type="button" (click)="toggleShowConfirm()">{{ showConfirmPassword ? 'Hide' : 'Show' }}</button>
+        </div>
+        <div class="error" *ngIf="registerForm.errors?.['passwordsMismatch'] && f['confirmPassword'].dirty">
+          <small>Passwords do not match</small>
+        </div>
+      </div>
+
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <p class="message" *ngIf="message">{{ message }}</p>
+  </div>
+</div>
