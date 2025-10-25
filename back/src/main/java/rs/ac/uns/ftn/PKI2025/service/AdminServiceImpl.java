@@ -27,7 +27,6 @@ public class AdminServiceImpl implements AdminService {
         Certificate cert = certificateRepository.findById(certId)
                 .orElseThrow(() -> new RuntimeException("Certificate not found"));
 
-        // više ne koristimo cert.setOwner(user);
         cert.setOwnerId(user.getId());
         certificateRepository.save(cert);
     }

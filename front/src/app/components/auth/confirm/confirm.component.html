@@ -1,0 +1,23 @@
+<div class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2>Account Confirmation</h2>
+      <p class="hint">Verifying your email and activating your account.</p>
+    </div>
+
+    <div class="body">
+      <div class="icon-wrap">
+        <div class="icon">📩</div>
+      </div>
+
+      <p class="message">{{ message }}</p>
+
+      <div class="actions" *ngIf="message && message.includes('success')">
+        <a class="btn" routerLink="/login">Go to Login</a>
+      </div>
+      <div class="actions" *ngIf="message && !message.includes('success')">
+        <a class="btn ghost" routerLink="/register">Back to Register</a>
+      </div>
+    </div>
+  </section>
+</div>

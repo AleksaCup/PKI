@@ -56,8 +56,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email);
     }
 
-
-    // ✅ Admin kreira CA korisnika (bez izdavanja sertifikata)
+    
     @Override
     public User createCaUser(CreateCaUserDTO dto) {
         if (userRepository.findByEmail(dto.getEmail()).isPresent()) {

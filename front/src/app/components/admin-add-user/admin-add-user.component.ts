@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { AdminService, CreateCaUserDTO } from '../services/admin.service';
+import { AdminService, CreateCaUserDTO } from '../../services/admin.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-admin-add-user',
-  standalone: true, // ✅ važno
-  imports: [CommonModule, ReactiveFormsModule], // ✅ dodato
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './admin-add-user.component.html',
   styleUrls: ['./admin-add-user.component.css']
 })

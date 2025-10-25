@@ -12,9 +12,9 @@ public class RootIssueParams {
     public LocalDateTime validFrom;
     public LocalDateTime validTo;
 
-    public String organization; // vlasništvo (vidljivost)
+    public String organization; // vlasnistvo (vidljivost)
     public Long ownerId;        // admin id ili null
 
-    public String storageDir;   // npr. "./data/certs"
+    public String storageDir;   // "./data/certs"
     public int rsaKeySize = 3072;
 }

@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CertificateService } from '../../services/certificate.service';
-import { CertificateDTO } from '../../models/pki.models';
+import { CertificateService } from '../../../services/certificate.service';
+import { CertificateDTO } from '../../../models/pki.models';
 
 @Component({
   selector: 'app-issue-root',

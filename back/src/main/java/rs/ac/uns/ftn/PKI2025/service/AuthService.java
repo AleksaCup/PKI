@@ -35,31 +35,25 @@ public class AuthService {
      */
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        // 1) Pronađi korisnika po emailu
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Neispravni kredencijali."));
 
-        // 2) Nalog mora biti aktiviran
         if (!user.isEnabled()) {
             throw new DisabledException("Nalog nije aktiviran. Proveri email verifikaciju.");
         }
 
-        // 3) Provera lozinke
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new BadCredentialsException("Neispravni kredencijali.");
         }
 
-        // 4) Generiši tokene
         var pair = jwtService.generateTokens(user);
 
-        // 5) Sačuvaj hash refresh tokena (čisti token ne čuvamo!)
         RefreshToken rt = new RefreshToken();
         rt.setTokenHash(jwtService.hash(pair.refresh()));
         rt.setUser(user);
         rt.setExpiresAt(pair.refreshExp());
         refreshTokenRepository.save(rt);
 
-        // 6) Vrati standardizovan odgovor
         return LoginResponse.builder()
                 .accessToken(pair.access())
                 .accessTokenExpiresAt(pair.accessExp())
@@ -78,33 +72,27 @@ public class AuthService {
 
     @Transactional
     public LoginResponse rotateAndRefresh(String presentedRefreshToken) {
-        // 1) Parsiraj + verifikuj refresh token (0.11.5 stil)
         final Claims claims;
         try {
-            // koristimo helper iz JwtService koji već zna refreshKey
             claims = jwtService.parseRefreshClaims(presentedRefreshToken);
         } catch (JwtException | IllegalArgumentException e) {
             throw new BadCredentialsException("Invalid or malformed refresh token");
         }
 
-        // 2) Proveri da je zaista refresh
         Object type = claims.get("type");
         if (!"refresh".equals(String.valueOf(type))) {
             throw new BadCredentialsException("Not a refresh token");
         }
 
-        // 3) Proveri istek
         var expDate = claims.getExpiration();
         if (expDate == null || expDate.toInstant().isBefore(Instant.now())) {
             throw new BadCredentialsException("Refresh expired");
         }
 
-        // 4) Učitaj korisnika
         Long userId = Long.parseLong(claims.getSubject());
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BadCredentialsException("User not found"));
 
-        // 5) Nađi token u bazi prema hash-u i proveri da nije opozvan
         String hash = jwtService.hash(presentedRefreshToken);
         RefreshToken stored = refreshTokenRepository.findByTokenHash(hash)
                 .orElseThrow(() -> new BadCredentialsException("Unknown refresh token"));
@@ -113,7 +101,6 @@ public class AuthService {
             throw new BadCredentialsException("Refresh invalid");
         }
 
-        // 6) Rotacija: opozovi stari i izdaj novi par tokena
         stored.setRevoked(true);
 
         var pair = jwtService.generateTokens(user);
@@ -125,9 +112,8 @@ public class AuthService {
         refreshTokenRepository.save(newRt);
 
         stored.setReplacedByTokenId(newRt.getId());
-        refreshTokenRepository.save(stored); // eksplicitno snimi promenu
+        refreshTokenRepository.save(stored);
 
-        // 7) Odgovor
         return LoginResponse.builder()
                 .accessToken(pair.access())
                 .accessTokenExpiresAt(pair.accessExp())
@@ -146,22 +132,18 @@ public class AuthService {
 
     @Transactional
     public void logout(String presentedRefreshToken) {
-        // 1) Proveri da je validan REFRESH token
         final Claims claims;
         try {
             claims = jwtService.parseRefreshClaims(presentedRefreshToken);
         } catch (JwtException | IllegalArgumentException e) {
-            // Idempotentno: ne odajemo previše; može 401 ili 200 OK
             throw new BadCredentialsException("Invalid or malformed refresh token");
         }
 
-        // 2) Osiguraj da je baš refresh
         Object type = claims.get("type");
         if (!"refresh".equals(String.valueOf(type))) {
             throw new BadCredentialsException("Not a refresh token");
         }
 
-        // 3) Nađi u bazi i opozovi
         String hash = jwtService.hash(presentedRefreshToken);
         RefreshToken stored = refreshTokenRepository.findByTokenHash(hash)
                 .orElseThrow(() -> new BadCredentialsException("Unknown refresh token"));
