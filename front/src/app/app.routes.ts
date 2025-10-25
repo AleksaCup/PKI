@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { CertificateListComponent } from './certificates/certificate-list/certificate-list.component';
-import { IssueRootComponent } from './certificates/issue-root/issue-root.component';
-import { IssueChildComponent } from './certificates/issue-child/issue-child.component';
-import { AdminAddUserComponent } from './admin-add-user/admin-add-user.component';
+import { CertificateListComponent } from './components/certificates/certificate-list/certificate-list.component';
+import { IssueRootComponent } from './components/certificates/issue-root/issue-root.component';
+import { IssueChildComponent } from './components/certificates/issue-child/issue-child.component';
+import { AdminAddUserComponent } from './components/admin-add-user/admin-add-user.component';
 import { AdminDashboardComponent } from './components/dashboards/admin-dashboard/admin-dashboard.component';
 import { LoginComponent } from './components/auth/login/login.component';
-import { CaUsersComponent } from './ca-users/ca-users.component';
+import { CaUsersComponent } from './components/ca-users/ca-users.component';
 import { RegisterComponent } from './components/auth/register/register.component';
 
 import {RoleGuard} from './guards/role.guard';

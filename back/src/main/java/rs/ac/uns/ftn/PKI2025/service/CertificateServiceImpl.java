@@ -96,9 +96,8 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate c = certRepo.findBySerialNumber(serialNumber)
                 .orElseThrow(() -> new IllegalArgumentException("Certificate not found: " + serialNumber));
 
-        if (c.isRevoked()) return; // već povučen
+        if (c.isRevoked()) return;
 
-        // mapiranje string -> enum (case-insensitive, default UNSPECIFIED)
         RevocationReasonCode code;
         try {
             code = (reason == null || reason.isBlank())
@@ -125,7 +124,7 @@ public class CertificateServiceImpl implements CertificateService {
     // helper: ubaci CRL Distribution Point ekstenziju
     private void addCrlDp(JcaX509v3CertificateBuilder builder, String issuerSerial) throws Exception {
         String base = env.getProperty("app.crl.base-url", "https://localhost:8443/api/crl/");
-        String crlUrl = base + issuerSerial; // npr. /api/crl/{issuerSerial}
+        String crlUrl = base + issuerSerial;
 
         org.bouncycastle.asn1.x509.DistributionPointName dpn =
                 new org.bouncycastle.asn1.x509.DistributionPointName(
@@ -150,10 +149,9 @@ public class CertificateServiceImpl implements CertificateService {
         if (opt.isEmpty()) return false;
 
         var issuer = opt.get();
-        if (issuer.isRevoked()) return false;                              // povučen CA ne može da potpisuje
-        if (issuer.getType() == CertificateType.END_ENTITY) return false;  // EE ne potpisuje
+        if (issuer.isRevoked()) return false;
+        if (issuer.getType() == CertificateType.END_ENTITY) return false;
 
-        // vremenska validnost: [child] ⊆ [issuer]
         if (notBefore.isBefore(issuer.getValidFrom())) return false;
         if (notAfter.isAfter(issuer.getValidTo())) return false;
 

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { CertificateDTO } from '../../models/pki.models';
-import { AuthService } from '../../services/auth.service';
-import { CertificateService } from '../../services/certificate.service';
+import { CertificateDTO } from '../../../models/pki.models';
+import { AuthService } from '../../../services/auth.service';
+import { CertificateService } from '../../../services/certificate.service';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';

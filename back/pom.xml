@@ -12,11 +12,11 @@
 		<relativePath/>
 	</parent>
 
-	<groupId>rs.ac.uns.ftn.asd</groupId>
-	<artifactId>ProjekaInfBez2025</artifactId>
+	<groupId>rs.ac.uns.ftn</groupId>
+	<artifactId>PKI2025</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>ProjekaInfBez2025</name>
-	<description>Demo project for Spring Boot</description>
+	<name>PKI2025</name>
+	<description>Public Key Infrastructure</description>
 
 	<properties>
 		<java.version>17</java.version>

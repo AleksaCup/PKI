@@ -1,13 +1,13 @@
 import {RouterModule, Routes} from '@angular/router';
 import { RegisterComponent } from './components/auth/register/register.component';
-import { ConfirmComponent } from './components/confirm/confirm.component';
+import { ConfirmComponent } from './components/auth/confirm/confirm.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import {AdminDashboardComponent} from './components/dashboards/admin-dashboard/admin-dashboard.component';
 import {RoleGuard} from './guards/role.guard';
 import {CaDashboardComponent} from './components/dashboards/ca-dashboard/ca-dashboard.component';
 import {UserDashboardComponent} from './components/dashboards/user-dashboard/user-dashboard.component';
 import {NgModule} from '@angular/core';
-import { AdminAddUserComponent } from './admin-add-user/admin-add-user.component';
+import { AdminAddUserComponent } from './components/admin-add-user/admin-add-user.component';
 
 export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
@@ -20,7 +20,7 @@ export const routes: Routes = [
 
   { path: 'admin', redirectTo: 'dashboard/admin', pathMatch: 'full' },
   // lazy za certificates
-  { path: 'certificates', loadChildren: () => import('./certificates/certificates.module').then(m => m.CertificatesModule) },
+  { path: 'certificates', loadChildren: () => import('./components/certificates/certificates.module').then(m => m.CertificatesModule) },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: 'dashboard/admin/add-user', component: AdminAddUserComponent },
   // default

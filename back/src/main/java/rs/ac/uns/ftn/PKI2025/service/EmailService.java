@@ -18,7 +18,7 @@ public class EmailService {
     }
 
     public void sendVerificationEmail(String to, String token) {
-        String link = "https://localhost:8443/api/auth/confirm?token=" + token; // production domain
+        String link = "https://localhost:8443/api/auth/confirm?token=" + token;
         String text = "A request to activate an account has been received. " +
                 "If you initiated this, please click the link below:\n" +
                 link + "\nIf you did not request this, you can ignore this email.";
