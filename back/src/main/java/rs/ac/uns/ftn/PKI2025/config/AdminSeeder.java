@@ -17,7 +17,6 @@ public class AdminSeeder {
 
     @PostConstruct
     public void seedAdmin() {
-        // proveri da li admin već postoji
         if (userRepository.existsByEmail("admin@pki.local")) {
             System.out.println("✅ Admin user already exists, skipping seeding.");
             return;
@@ -28,9 +27,9 @@ public class AdminSeeder {
         admin.setFirstName("System");
         admin.setLastName("Administrator");
         admin.setOrganization("FTN");
-        admin.setEnabled(true); // aktivan odmah
+        admin.setEnabled(true);
         admin.setRole(Role.ROLE_ADMIN);
-        admin.setPassword(passwordEncoder.encode("Admin@12345!")); // jaka lozinka
+        admin.setPassword(passwordEncoder.encode("Admin@12345!"));
 
         userRepository.save(admin);
         System.out.println("🟢 Admin user created: admin@pki.local / Admin@12345!");

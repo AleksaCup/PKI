@@ -19,6 +19,8 @@ public interface CertificateService {
     // Pregled
     Optional<Certificate> findBySerial(String serialNumber);
     List<Certificate> findAll();
+    List<Certificate> findByOwnerId(Long id);
+    List<Certificate> findByOrganization(String organization);
 
     // Validacija izdavaoca
     boolean isIssuerValid(String issuerSerial, LocalDateTime notBefore, LocalDateTime notAfter);

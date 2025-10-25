@@ -1,59 +1,55 @@
-<div class="container mx-auto max-w-3xl p-4">
-  <!-- Certificate type selector -->
-  <div class="mb-4">
-    <label class="block font-semibold mb-1">Certificate Type</label>
-    <select class="input" [ngModel]="selectedType" (ngModelChange)="onTypeChange($event)">
-      <option value="ROOT">ROOT</option>
-      <option value="INTERMEDIATE">INTERMEDIATE (CA)</option>
-      <option value="END_ENTITY">END-ENTITY</option>
-    </select>
-  </div>
-
-  <h2 class="text-xl font-semibold mb-4">
-    Izdavanje {{ kind === 'INTERMEDIATE' ? 'INTERMEDIATE (CA)' : 'END-ENTITY' }} sertifikata
-  </h2>
-
-  <form (ngSubmit)="submit()" [formGroup]="form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <!-- Issuer polje — sada se prikazuje i za INTERMEDIATE i za END_ENTITY -->
-<ng-container *ngIf="kind==='INTERMEDIATE' || kind==='END_ENTITY'">
-  <label class="md:col-span-2">Issuer
-    <select class="input" formControlName="issuerSerialNumber" required>
-      <option value="">— select issuer —</option>
-      <option *ngFor="let i of issuers" [value]="i.serialNumber">
-        {{ i.subjectCN }} ({{ i.type }}) — {{ i.serialNumber }}
-      </option>
-    </select>
-  </label>
-</ng-container>
-
-
-    <label>CN
-      <input class="input" formControlName="cn" [placeholder]="kind==='INTERMEDIATE' ? 'FTN Intermediate CA' : 'api.ftn.com'" />
-    </label>
-    <label>O <input class="input" formControlName="o" placeholder="FTN" /></label>
-    <label>OU <input class="input" formControlName="ou" [placeholder]="kind==='INTERMEDIATE' ? 'Security' : 'IT'" /></label>
-    <label>C  <input class="input" formControlName="c" placeholder="RS" /></label>
-    <label>E  <input class="input" formControlName="e" type="email" [placeholder]="kind==='INTERMEDIATE' ? 'ca@ftn.rs' : 'devops@ftn.rs'" /></label>
-
-    <label>Valid From <input class="input" formControlName="validFrom" type="datetime-local" /></label>
-    <label>Valid To   <input class="input" formControlName="validTo"   type="datetime-local" /></label>
-
-    <!-- SANs samo za END ENTITY -->
-    <ng-container *ngIf="kind==='END_ENTITY'">
-      <label class="md:col-span-2">SANs (comma-separated DNS)
-        <input class="input" formControlName="subjectAltNames" placeholder="api.ftn.com,www.ftn.com" />
-      </label>
-    </ng-container>
-
-    <label>Organization <input class="input" formControlName="organization" /></label>
-    <label>Owner ID     <input class="input" formControlName="ownerId" type="number" /></label>
-    <label class="md:col-span-2">Storage Dir <input class="input" formControlName="storageDir" /></label>
-    <label class="md:col-span-2">RSA Key Size <input class="input" formControlName="rsaKeySize" type="number" /></label>
-
-    <div class="md:col-span-2 flex justify-end gap-2">
-      <button class="btn" type="submit" [disabled]="issuing || form.invalid">
-  Issue {{ kind }}
-</button>
+<div class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Issue {{ kind==='INTERMEDIATE' ? 'Intermediate (CA)' : 'End-Entity' }}</h2>
+        <p class="hint" *ngIf="kind==='INTERMEDIATE'">Signed by selected CA, CA=true, keyCertSign+cRLSign.</p>
+        <p class="hint" *ngIf="kind==='END_ENTITY'">Server/Client TLS with optional DNS SANs.</p>
+      </div>
+      <div>
+        <select class="input compact" [ngModel]="selectedType" (ngModelChange)="onTypeChange($event)">
+          <option value="INTERMEDIATE">INTERMEDIATE (CA)</option>
+          <option value="END_ENTITY">END-ENTITY</option>
+          <option value="ROOT">ROOT</option>
+        </select>
+      </div>
     </div>
-  </form>
+
+    <form class="grid" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="label-col span-2">Issuer
+        <select class="input" formControlName="issuerSerialNumber" required>
+          <option value="">— select issuer —</option>
+          <option *ngFor="let i of issuers" [value]="i.serialNumber">
+            {{ i.subjectCN }} ({{ i.type }}) — {{ i.serialNumber }}
+          </option>
+        </select>
+      </label>
+
+      <label class="label-col">CN
+        <input class="input" formControlName="cn" [placeholder]="kind==='INTERMEDIATE'?'MyOrg Intermediate CA':'api.myorg.rs'" />
+      </label>
+      <label class="label-col">O <input class="input" formControlName="o" placeholder="MyOrg" /></label>
+      <label class="label-col">OU<input class="input" formControlName="ou" [placeholder]="kind==='INTERMEDIATE'?'Security':'IT'" /></label>
+      <label class="label-col">C <input class="input" formControlName="c" placeholder="RS" /></label>
+      <label class="label-col">E <input class="input" formControlName="e" type="email" [placeholder]="kind==='INTERMEDIATE'?'ca@myorg.rs':'devops@myorg.rs'" /></label>
+
+      <label class="label-col">Valid From<input class="input" formControlName="validFrom" type="datetime-local" /></label>
+      <label class="label-col">Valid To  <input class="input" formControlName="validTo"   type="datetime-local" /></label>
+
+      <ng-container *ngIf="kind==='END_ENTITY'">
+        <label class="label-col span-2">SANs (comma-separated DNS)
+          <input class="input" formControlName="subjectAltNames" placeholder="api.myorg.rs,www.myorg.rs" />
+        </label>
+      </ng-container>
+
+      <label class="label-col">Organization<input class="input" formControlName="organization" /></label>
+      <label class="label-col">Owner ID<input class="input" formControlName="ownerId" type="number" /></label>
+      <label class="label-col span-2">Storage Dir<input class="input" formControlName="storageDir" /></label>
+      <label class="label-col span-2">RSA Key Size<input class="input" formControlName="rsaKeySize" type="number" /></label>
+
+      <div class="actions span-2">
+        <button class="btn" type="submit" [disabled]="issuing || form.invalid">Issue {{ kind }}</button>
+      </div>
+    </form>
+  </section>
 </div>

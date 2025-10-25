@@ -1,9 +1,68 @@
-<div class="dashboard ca">
-  <h1>CA Dashboard</h1>
-  <p>Here you can view and issue certificates.</p>
-  <button>View Certificates</button>
-  <button>Issue Certificate</button>
+<div class="wrap">
+  <div class="shell">
+    <!-- Header -->
+    <header class="head">
+      <div>
+        <h1>CA Console</h1>
+        <p class="muted">Issue intermediate / end-entity certs within your organization, and manage inventory.</p>
+      </div>
 
-  <hr />
-  <button (click)="logout()">Logout</button>
+      <div class="head-actions">
+        <button class="btn ghost" routerLink="/certificates">All Certificates</button>
+        <button class="btn danger" (click)="logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats">
+      <div class="stat" *ngFor="let s of stats">
+        <div class="stat-value">{{ s.value }}</div>
+        <div class="stat-label">{{ s.label }}</div>
+      </div>
+    </section>
+
+    <!-- Quick actions -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Quick Actions</h2>
+        <span class="hint">Daily CA operations</span>
+      </div>
+
+      <div class="grid-actions">
+        <a class="action" routerLink="/certificates/issue/intermediate">
+          <div class="icon">🏛️</div>
+          <div class="title">Issue Intermediate</div>
+          <div class="desc">Create a new CA (delegation).</div>
+        </a>
+
+        <a class="action" routerLink="/certificates/issue/end-entity">
+          <div class="icon">📄</div>
+          <div class="title">Issue End-Entity</div>
+          <div class="desc">Server / client TLS certificate.</div>
+        </a>
+
+        <a class="action" routerLink="/certificates">
+          <div class="icon">🗂️</div>
+          <div class="title">My Certificates</div>
+          <div class="desc">Browse, revoke and export.</div>
+        </a>
+
+        <a class="action" routerLink="/dashboard/admin/ca-users">
+          <div class="icon">👥</div>
+          <div class="title">CA Users</div>
+          <div class="desc">View operators in org.</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Helpful -->
+    <section class="card light">
+      <div class="links">
+        <a class="link" routerLink="/certificates/issue/intermediate">Create delegation chain →</a>
+        <a class="link" routerLink="/certificates/issue/end-entity">Generate server cert →</a>
+        <a class="link" routerLink="/certificates">Export keystores (P12/JKS) →</a>
+        <a class="link danger" (click)="logout()">End session →</a>
+      </div>
+    </section>
+  </div>
 </div>

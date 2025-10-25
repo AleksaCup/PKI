@@ -1,9 +1,60 @@
-<div class="dashboard user">
-  <h1>User Dashboard</h1>
-  <p>Here you can see your certificates and profile information.</p>
-  <button>My Certificates</button>
-  <button>Profile</button>
+<div class="wrap">
+  <div class="shell">
+    <!-- Header -->
+    <header class="head">
+      <div>
+        <h1>User Console</h1>
+        <p class="muted">View and export your certificates, and keep an eye on validity.</p>
+      </div>
 
-  <hr />
-  <button (click)="logout()">Logout</button>
+      <div class="head-actions">
+        <button class="btn ghost" routerLink="/certificates">My Certificates</button>
+        <button class="btn danger" (click)="logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats">
+      <div class="stat" *ngFor="let s of stats">
+        <div class="stat-value">{{ s.value }}</div>
+        <div class="stat-label">{{ s.label }}</div>
+      </div>
+    </section>
+
+    <!-- Quick actions -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Quick Actions</h2>
+        <span class="hint">Things you’ll probably need today</span>
+      </div>
+
+      <div class="grid-actions">
+        <a class="action" routerLink="/certificates">
+          <div class="icon">🗂️</div>
+          <div class="title">My Certificates</div>
+          <div class="desc">Download P12/JKS or see details.</div>
+        </a>
+
+        <a class="action" routerLink="/certificates">
+          <div class="icon">⏳</div>
+          <div class="title">Expiring Soon</div>
+          <div class="desc">Review validity & plan renewal.</div>
+        </a>
+
+        <a class="action" routerLink="/certificates">
+          <div class="icon">🧾</div>
+          <div class="title">Revocation Status</div>
+          <div class="desc">Check CRL information.</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Helpful -->
+    <section class="card light">
+      <div class="links">
+        <a class="link" routerLink="/certificates">Open certificate inventory →</a>
+        <a class="link danger" (click)="logout()">Sign out →</a>
+      </div>
+    </section>
+  </div>
 </div>

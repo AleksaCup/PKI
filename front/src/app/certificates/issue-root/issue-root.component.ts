@@ -1,36 +1,43 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';                          // ⬅️ dodato
-import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';                              // ⬅️ dodato
-import { CertificateService } from '../certificate.service';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
+import { CertificateService } from '../../services/certificate.service';
 import { CertificateDTO } from '../../models/pki.models';
 
 @Component({
   selector: 'app-issue-root',
   standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './issue-root.component.html',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule]            // ⬅️ dodato
+  styleUrls: ['./issue-root.component.css']
 })
 export class IssueRootComponent {
   issuing = false;
   form: FormGroup;
+  // za switcher u UI
+  selectedType: 'ROOT' | 'INTERMEDIATE' | 'END_ENTITY' = 'ROOT';
 
-  // za selector
-  selectedType: 'ROOT' | 'INTERMEDIATE' | 'END_ENTITY' = 'ROOT';       // ⬅️ dodato
-
-  constructor(private fb: FormBuilder, private api: CertificateService, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private api: CertificateService,
+    public router: Router // public da može iz templeta (router.navigate)
+  ) {
     this.form = this.fb.group({
       cn: ['', Validators.required],
-      o: [''], ou: [''], c: ['RS'], e: [''],
+      o: [''],
+      ou: [''],
+      c: ['RS'],
+      e: [''],
       validFrom: ['', Validators.required],
       validTo:   ['', Validators.required],
-      organization: ['FTN'], ownerId: [1],
-      storageDir: ['./data/certs'], rsaKeySize: [3072]
+      organization: ['FTN'],
+      ownerId: [1],
+      storageDir: ['./data/certs'],
+      rsaKeySize: [3072]
     });
   }
 
-  // ⬅️ dodato
   onTypeChange(v: 'ROOT' | 'INTERMEDIATE' | 'END_ENTITY') {
     this.selectedType = v;
     if (v === 'ROOT') this.router.navigate(['/certificates/issue/root']);
@@ -38,17 +45,26 @@ export class IssueRootComponent {
     if (v === 'END_ENTITY') this.router.navigate(['/certificates/issue/end-entity']);
   }
 
-  private toIsoSeconds(v: string) { return v?.length === 16 ? v + ':00' : v; }
+  private toIsoSeconds(v: string) {
+    return v?.length === 16 ? v + ':00' : v;
+  }
 
   submit() {
     if (this.form.invalid) return;
     const v = { ...this.form.value } as any;
     v.validFrom = this.toIsoSeconds(v.validFrom);
     v.validTo   = this.toIsoSeconds(v.validTo);
+
     this.issuing = true;
     this.api.issueRoot(v).subscribe({
-      next: (res: CertificateDTO) => { alert(`Issued ROOT: ${res.subjectCN}`); this.issuing = false; },
-      error: (err) => { alert('Greška: ' + (err?.error || err?.message)); this.issuing = false; }
+      next: (res: CertificateDTO) => {
+        alert(`Issued ROOT: ${res.subjectCN}`);
+        this.issuing = false;
+      },
+      error: (err) => {
+        alert('Greška: ' + (err?.error || err?.message));
+        this.issuing = false;
+      }
     });
   }
 }

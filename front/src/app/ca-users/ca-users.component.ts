@@ -21,7 +21,7 @@ export class CaUsersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.adminService.getAllCaUsers().subscribe({
+    this.adminService.listCaUsers().subscribe({
       next: (data) => {
         this.users = data;
         this.loading = false;
@@ -33,6 +33,12 @@ export class CaUsersComponent implements OnInit {
       }
     });
   }
+
+  issueIntermediate(userId: number) {
+  this.router.navigate(['/certificates/issue/intermediate'], {
+    queryParams: { ownerId: userId }
+  });
+}
 
   //  izmenjena metoda
   assignCertificate(userId: number) {

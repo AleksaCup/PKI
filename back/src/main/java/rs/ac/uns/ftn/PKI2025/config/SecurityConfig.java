@@ -35,12 +35,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/**",
+                                "/api/crl/**",
 //                                "/api/certificates/**",
                                 "/h2-console/**"
                         ).permitAll()
                         
                      
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/certificates/**").authenticated()
 
                         
                         .anyRequest().authenticated()

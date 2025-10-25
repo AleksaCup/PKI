@@ -1,14 +1,85 @@
-<!-- src/app/dashboards/admin-dashboard/admin-dashboard.component.html -->
-<div class="dashboard admin">
-  <h1>Admin Dashboard</h1>
-  <p>Here you can add new users and manage certificates.</p>
+<div class="admin-wrap">
+  <div class="shell">
+    <header class="head">
+      <div>
+        <h1>Admin Console</h1>
+        <p class="muted">Manage users, issue and revoke certificates, and export keystores.</p>
+      </div>
 
-  <button routerLink="/certificates/issue/root">Add Certificate</button>
-  <button routerLink="/certificates">View all certificates</button>
-  <button routerLink="/dashboard/admin/add-user">Add User</button>
-  <button routerLink="/dashboard/admin/ca-users">View CA Users</button>
+      <div class="head-actions">
+        <button class="btn ghost" routerLink="/certificates">All Certificates</button>
+        <button class="btn danger" (click)="logout()">Logout</button>
+      </div>
+    </header>
 
-  <hr />
-  <button (click)="logout()">Logout</button>
+    <section class="stats" *ngIf="!loading; else statsLoading">
+      <div class="stat" *ngFor="let s of stats">
+        <div class="stat-value">{{ s.value }}</div>
+        <div class="stat-label">{{ s.label }}</div>
+      </div>
+    </section>
+    <ng-template #statsLoading>
+      <section class="stats">
+        <div class="stat skeleton"></div>
+        <div class="stat skeleton"></div>
+        <div class="stat skeleton"></div>
+        <div class="stat skeleton"></div>
+      </section>
+    </ng-template>
 
+    <!-- Quick actions (isti kao ranije) -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Quick Actions</h2>
+        <span class="hint">Frequently used administration tasks</span>
+      </div>
+
+      <div class="grid-actions">
+        <a class="action" routerLink="/certificates/issue/root">
+          <div class="icon">🔑</div>
+          <div class="title">Issue Root</div>
+          <div class="desc">Create a new root CA certificate.</div>
+        </a>
+
+        <a class="action" routerLink="/certificates/issue/intermediate">
+          <div class="icon">🏛️</div>
+          <div class="title">Issue Intermediate</div>
+          <div class="desc">Delegate trust with an intermediate CA.</div>
+        </a>
+
+        <a class="action" routerLink="/certificates/issue/end-entity">
+          <div class="icon">📄</div>
+          <div class="title">Issue End-Entity</div>
+          <div class="desc">Server/client TLS certificate.</div>
+        </a>
+
+        <a class="action" routerLink="/certificates">
+          <div class="icon">🗂️</div>
+          <div class="title">Browse Certificates</div>
+          <div class="desc">List, revoke and export.</div>
+        </a>
+
+        <a class="action" routerLink="/dashboard/admin/add-user">
+          <div class="icon">➕</div>
+          <div class="title">Create CA User</div>
+          <div class="desc">Create a new CA operator.</div>
+        </a>
+
+        <a class="action" routerLink="/dashboard/admin/ca-users">
+          <div class="icon">👥</div>
+          <div class="title">View CA Users</div>
+          <div class="desc">Manage existing operators.</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="card light">
+      <div class="links">
+        <a class="link" routerLink="/certificates">View certificate inventory →</a>
+        <a class="link" routerLink="/certificates/issue/intermediate">Create delegation chain →</a>
+        <a class="link" routerLink="/certificates/issue/end-entity">Generate server cert →</a>
+        <a class="link danger" (click)="logout()">End admin session →</a>
+      </div>
+    </section>
+  </div>
 </div>

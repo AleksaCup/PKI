@@ -18,6 +18,7 @@ import rs.ac.uns.ftn.PKI2025.util.PasswordValidator;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -46,6 +47,14 @@ public class UserServiceImpl implements UserService {
     public List<User> findAllCaUsers() {
         return userRepository.findByRole(Role.ROLE_CA);
     }
+    @Override
+    public Optional<User> findUserById(Long id){
+        return userRepository.findById(id);
+    }
+    @Override
+    public Optional<User> findUserByEmail(String email){
+        return userRepository.findByEmail(email);
+    }
 
 
     // ✅ Admin kreira CA korisnika (bez izdavanja sertifikata)
@@ -62,7 +71,7 @@ public class UserServiceImpl implements UserService {
         user.setLastName(dto.getLastName());
         user.setOrganization(dto.getOrganization());
         user.setEnabled(true);
-        user.setRole(Role.ROLE_CA); // Enum, bez baze
+        user.setRole(Role.ROLE_CA);
 
         return userRepository.save(user);
     }
