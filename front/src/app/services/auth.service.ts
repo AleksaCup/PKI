@@ -49,7 +49,6 @@ export class AuthService {
     } catch { return null; }
   }
 
-  // === DODATO: logout funkcionalnost ===
   logout() {
     const refreshToken = localStorage.getItem('refreshToken');
     if (!refreshToken) {
@@ -64,7 +63,7 @@ export class AuthService {
         this.router.navigate(['/login']);
       },
       error: () => {
-        this.clearSession(); // čak i ako API padne, očisti storage
+        this.clearSession();
         this.router.navigate(['/login']);
       }
     });

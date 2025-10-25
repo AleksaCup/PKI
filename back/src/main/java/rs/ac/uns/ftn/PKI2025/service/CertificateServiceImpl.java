@@ -79,6 +79,16 @@ public class CertificateServiceImpl implements CertificateService {
         return certRepo.findAll();
     }
 
+    @Override
+    public List<Certificate> findByOwnerId(Long id) {
+        return certRepo.findAllByOwnerId(id);
+    }
+
+    @Override
+    public List<Certificate> findByOrganization(String organization){
+        return certRepo.findAllByOrganization(organization);
+    }
+
     // ------------------- Revocation -------------------
 
     @Override

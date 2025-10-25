@@ -1,25 +1,42 @@
-<div class="add-user-container">
-  <h2>Add CA User</h2>
+<div class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Create CA User</h2>
+        <p class="hint">Operator who can manage CA tasks within their organization.</p>
+      </div>
+    </div>
 
-  <form [formGroup]="addUserForm" (ngSubmit)="onSubmit()">
-    <label>Email:</label>
-    <input type="email" formControlName="email" />
+    <form [formGroup]="addUserForm" (ngSubmit)="onSubmit()" class="grid">
+      <label class="label-col">Email
+        <input class="input" type="email" formControlName="email" placeholder="ca.operator@myorg.rs" />
+      </label>
 
-    <label>Password:</label>
-    <input type="password" formControlName="password" />
+      <label class="label-col">Password
+        <input class="input" type="password" formControlName="password" placeholder="••••••••" />
+      </label>
 
-    <label>First Name:</label>
-    <input type="text" formControlName="firstName" />
+      <label class="label-col">First Name
+        <input class="input" type="text" formControlName="firstName" placeholder="Ana" />
+      </label>
 
-    <label>Last Name:</label>
-    <input type="text" formControlName="lastName" />
+      <label class="label-col">Last Name
+        <input class="input" type="text" formControlName="lastName" placeholder="Jovanović" />
+      </label>
 
-    <label>Organization:</label>
-    <input type="text" formControlName="organization" />
+      <label class="label-col span-2">Organization
+        <input class="input" type="text" formControlName="organization" placeholder="MyOrg" />
+      </label>
 
-    <button type="submit" [disabled]="loading">Create CA User</button>
-  </form>
+      <div class="actions span-2">
+        <button class="btn" type="submit" [disabled]="loading || addUserForm.invalid">Create</button>
+        <a class="btn ghost" routerLink="/dashboard/admin">Cancel</a>
+      </div>
 
-  <p *ngIf="message" class="success">{{ message }}</p>
-  <p *ngIf="error" class="error">{{ error }}</p>
+      <div class="span-2">
+        <p class="msg success" *ngIf="message">{{ message }}</p>
+        <p class="msg error" *ngIf="error">{{ error }}</p>
+      </div>
+    </form>
+  </section>
 </div>

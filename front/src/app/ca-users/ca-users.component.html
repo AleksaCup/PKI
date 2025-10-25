@@ -1,33 +1,32 @@
-<div class="ca-users">
-  <h2>CA Users</h2>
+<div class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>CA Users</h2>
+        <p class="hint">Operators that can manage certificates in their organization.</p>
+      </div>
+    </div>
 
-  <div *ngIf="loading">Loading...</div>
-  <div *ngIf="error" class="error">{{ error }}</div>
+    <div *ngIf="loading" class="loader">Loading…</div>
+    <div *ngIf="error" class="error">{{ error }}</div>
 
-  <table *ngIf="!loading && users.length > 0" border="1" cellpadding="8" cellspacing="0">
-    <thead>
-      <tr>
-        <th>Email</th>
-        <th>First Name</th>
-        <th>Last Name</th>
-        <th>Organization</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let u of users">
-        <td>{{ u.email }}</td>
-        <td>{{ u.firstName }}</td>
-        <td>{{ u.lastName }}</td>
-        <td>{{ u.organization }}</td>
-        <td>
-          <button class="btn" (click)="assignCertificate(u.id)">Assign Certificate</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+    <div class="grid-list" *ngIf="!loading && users.length">
+      <div class="user-card" *ngFor="let u of users">
+        <div class="row">
+          <div class="name">{{ u.firstName }} {{ u.lastName }}</div>
+          <div class="org">{{ u.organization }}</div>
+        </div>
+        <div class="email">{{ u.email }}</div>
 
-  <div *ngIf="!loading && users.length === 0">
-    <p>No CA users found.</p>
-  </div>
+        <div class="actions">
+          <button class="btn" (click)="assignCertificate(u.id)">Issue End-Entity</button>
+          <button class="btn ghost" (click)="issueIntermediate(u.id)">Issue Intermediate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty" *ngIf="!loading && !users.length">
+      No CA users found.
+    </div>
+  </section>
 </div>

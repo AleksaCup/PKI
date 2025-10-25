@@ -1,20 +1,42 @@
-.dashboard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-}
+/* Reuse the same visual language as Admin/CA */
+.wrap { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+.shell { display: grid; gap: 16px; }
 
-.user {
-  background-color: #d4edda;
-  color: #155724;
-}
+.head { display: flex; align-items: flex-start; justify-content: space-between; }
+.head h1 { margin: 0 0 4px; font-size: 28px; }
+.muted { color: #6b7280; margin: 0; }
+.head-actions { display: flex; gap: 8px; }
 
-button {
-  margin: 10px;
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat { background: #fff; border: 1px solid #e8e8ee; border-radius: 16px; padding: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
+.stat-value { font-size: 24px; font-weight: 700; }
+.stat-label { color: #6b7280; font-size: 12px; }
+
+.card { background:#fff;border:1px solid #e8e8ee;border-radius:16px;padding:20px 20px 24px;box-shadow:0 4px 18px rgba(0,0,0,.06) }
+.card.light { background: #fafafa; }
+.card-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom: 8px; }
+.hint { color:#6b7280; font-size:12px }
+
+.grid-actions { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.action { display:block; text-decoration:none; color:inherit; border:1px solid #e8e8ee; border-radius:14px; padding:14px; background:#fff; transition: transform .12s ease, box-shadow .12s ease; }
+.action:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.icon { font-size: 22px; }
+.title { font-weight: 600; margin-top: 6px; }
+.desc { color:#6b7280; font-size: 12px; }
+
+.links { display:flex; flex-wrap: wrap; gap: 12px; }
+.link { text-decoration: none; color: #2563eb; font-weight: 500; }
+.link.danger { color: #b91c1c; }
+
+.btn { padding:10px 14px; border:none; border-radius:10px; background:#3b82f6; color:#fff; cursor:pointer; }
+.btn.ghost { background:#f3f4f6; color:#111827; }
+.btn.danger { background:#ef4444; color:#fff; }
+
+@media (max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .grid-actions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .stats, .grid-actions { grid-template-columns: 1fr; }
+  .head { flex-direction: column; gap: 12px; }
 }

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
+import { CertificateDTO } from '../models/pki.models';
 
 export interface CreateCaUserDTO {
   email: string;
@@ -10,19 +12,37 @@ export interface CreateCaUserDTO {
   organization: string;
 }
 
+export interface CaUser {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  organization: string;
+  role: string;
+  enabled: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  private baseUrl = 'https://localhost:8443/api/admin';
+  private readonly adminBase = `${environment.apiUrl}/admin`;
 
   constructor(private http: HttpClient) {}
 
-  // POST /api/admin/users/ca
-  createCaUser(dto: CreateCaUserDTO): Observable<any> {
-    return this.http.post(`${this.baseUrl}/users/ca`, dto);
+  createCaUser(dto: CreateCaUserDTO) {
+    return this.http.post<CaUser>(`${this.adminBase}/users/ca`, dto);
   }
 
-  // GET /api/admin/users/ca
-  getAllCaUsers(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/users/ca`);
+  listCaUsers(): Observable<CaUser[]> {
+    return this.http.get<CaUser[]>(`${this.adminBase}/users/ca`);
+  }
+
+  /** Admin: svi sertifikati */
+  listAllCertificates(): Observable<CertificateDTO[]> {
+    return this.http.get<CertificateDTO[]>(`${this.adminBase}/certificates`);
+  }
+
+  /** Admin: sertifikati za usera */
+  getUserCertificates(userId: number): Observable<CertificateDTO[]> {
+    return this.http.get<CertificateDTO[]>(`${this.adminBase}/users/${userId}/certificates`);
   }
 }

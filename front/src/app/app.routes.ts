@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { CertificatesListComponent } from './certificates/list/certificates-list.component';
+import { CertificateListComponent } from './certificates/certificate-list/certificate-list.component';
 import { IssueRootComponent } from './certificates/issue-root/issue-root.component';
 import { IssueChildComponent } from './certificates/issue-child/issue-child.component';
 import { AdminAddUserComponent } from './admin-add-user/admin-add-user.component';
@@ -24,7 +24,7 @@ export const routes: Routes = [
   { path: 'dashboard/admin/add-user', component: AdminAddUserComponent },
   { path: 'dashboard/admin/ca-users', component: CaUsersComponent },
   { path: 'admin', component: AdminDashboardComponent },
-  { path: 'certificates', component: CertificatesListComponent },
+  { path: 'certificates', component: CertificateListComponent },
   { path: 'certificates/issue/root', component: IssueRootComponent },
   { path: 'certificates/issue/intermediate', component: IssueChildComponent, data: { kind: 'INTERMEDIATE' } },
   { path: 'certificates/issue/end-entity', component: IssueChildComponent, data: { kind: 'END_ENTITY' } },

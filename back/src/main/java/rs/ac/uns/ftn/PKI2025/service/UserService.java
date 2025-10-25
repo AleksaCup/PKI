@@ -4,6 +4,7 @@ import rs.ac.uns.ftn.PKI2025.dto.RegistrationRequest;
 import rs.ac.uns.ftn.PKI2025.entity.User;
 
 import java.util.List;
+import java.util.Optional;
 
 import rs.ac.uns.ftn.PKI2025.dto.CreateCaUserDTO;
 
@@ -13,5 +14,7 @@ public interface UserService {
     String confirmVerificationToken(String token) throws Exception;
     User createCaUser(CreateCaUserDTO dto);
     List<User> findAllCaUsers();
+    Optional<User> findUserByEmail(String email);
+    Optional<User> findUserById(Long id);
 
 }
