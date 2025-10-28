@@ -167,7 +167,7 @@ public class CertificateServiceImpl implements CertificateService {
     	        .orElseThrow(() -> new IllegalArgumentException("Issuer user not found"));
 
     	if (issuerUser.getRole() != Role.ROLE_ADMIN) {
-    	    throw new SecurityException("Samo administrator može izdavati root sertifikate.");
+    	    throw new SecurityException("Only an administrator can issue root certificates.");
     	}
 
         try {
@@ -261,13 +261,15 @@ public class CertificateServiceImpl implements CertificateService {
 
     	// samo admin i CA mogu izdavati intermediate
     	if (issuerUser.getRole() != Role.ROLE_ADMIN && issuerUser.getRole() != Role.ROLE_CA) {
-    	    throw new SecurityException("Samo administrator ili CA korisnik mogu izdavati intermediate sertifikate.");
+    	    throw new SecurityException("Only an administrator or CA user can issue intermediate certificates.");
     	}
 
     	// ako je CA, mora izdavati u okviru svoje organizacije
     	if (issuerUser.getRole() == Role.ROLE_CA &&
     	    !issuerUser.getOrganization().equals(p.organization)) {
-    	    throw new SecurityException("CA korisnik može izdavati sertifikate samo za svoju organizaciju.");
+            System.out.println("OVDE 1: " + issuerUser.getOrganization() + p.organization);
+            System.out.println("Issuer user id: " + issuerUser.getId());
+    	    throw new SecurityException("A CA user can only issue certificates for his organization.");
     	}
     	
     	if (issuerUser.getRole() == Role.ROLE_CA) {
@@ -275,7 +277,8 @@ public class CertificateServiceImpl implements CertificateService {
     	            .orElseThrow(() -> new IllegalArgumentException("Issuer not found: " + p.issuerSerialNumber));
 
     	    if (!isIssuerOwnedOrInChain(issuer, issuerUser.getId())) {
-    	        throw new SecurityException("CA korisnik može koristiti samo svoje CA sertifikate ili one iz svog lanca.");
+                System.out.println("OVDE 2: " + issuer);
+    	        throw new SecurityException("A CA user can only use his own CA certificates or those from his chain.");
     	    }
     	}
 
@@ -377,7 +380,7 @@ public class CertificateServiceImpl implements CertificateService {
     	// svi mogu izdavati end-entity, ali CA je ograničen na svoju organizaciju
     	if (issuerUser.getRole() == Role.ROLE_CA &&
     	    !issuerUser.getOrganization().equals(p.organization)) {
-    	    throw new SecurityException("CA korisnik može izdavati sertifikate samo za svoju organizaciju.");
+    	    throw new SecurityException("A CA user can only issue certificates for his organization.");
     	}
     	
     	if (issuerUser.getRole() == Role.ROLE_CA) {
@@ -385,7 +388,7 @@ public class CertificateServiceImpl implements CertificateService {
     	            .orElseThrow(() -> new IllegalArgumentException("Issuer not found: " + p.issuerSerialNumber));
 
     	    if (!isIssuerOwnedOrInChain(issuer, issuerUser.getId())) {
-    	        throw new SecurityException("CA korisnik može koristiti samo svoje CA sertifikate ili one iz svog lanca.");
+    	        throw new SecurityException("A CA user can only use his own CA certificates or those from his chain.");
     	    }
     	}
 
@@ -600,17 +603,26 @@ public class CertificateServiceImpl implements CertificateService {
         if (caUserOpt.isEmpty()) return false;
         var caUser = caUserOpt.get();
 
-        // 1️⃣ ako issuer nije iz iste organizacije kao CA — odmah false
+        // ako issuer nije iz iste organizacije kao CA — odmah false
         if (!caUser.getOrganization().equals(issuer.getOrganization())) {
             return false;
         }
 
-        // 2️⃣ ako je direktno u vlasništvu — ok
+        // ako je owner issuer-a admin, dozvoli (i dalje u sklopu iste org)
+        boolean ownerIsAdmin = false;
+        if (issuer.getOwnerId() != null) {
+            ownerIsAdmin = userRepository.findById(issuer.getOwnerId())
+                    .map(u -> u.getRole() == Role.ROLE_ADMIN)
+                    .orElse(false);
+        }
+        if (ownerIsAdmin) return true;
+
+        // ako je direktno u vlasništvu — ok
         if (issuer.getOwnerId() != null && issuer.getOwnerId().equals(caUserId)) {
             return true;
         }
 
-        // 3️⃣ proveravamo lanac unazad
+        // proveravamo lanac unazad
         String currentIssuerSerial = issuer.getIssuerSerialNumber();
         while (currentIssuerSerial != null) {
             var opt = certRepo.findBySerialNumber(currentIssuerSerial);

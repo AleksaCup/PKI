@@ -19,6 +19,7 @@ public class CertificateDTO {
     private String issuerCN;
     private LocalDateTime validFrom;
     private LocalDateTime validTo;
+    private String organization;
     private boolean revoked;
 
     public static CertificateDTO fromEntity(Certificate c) {
@@ -30,6 +31,7 @@ public class CertificateDTO {
                 c.getIssuerCN(),
                 c.getValidFrom(),
                 c.getValidTo(),
+                c.getOrganization(),
                 c.isRevoked()
         );
     }
