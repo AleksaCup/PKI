@@ -31,7 +31,7 @@ export class IssueRootComponent {
       e: [''],
       validFrom: ['', Validators.required],
       validTo:   ['', Validators.required],
-      organization: ['FTN'],
+      organization: [''],
       ownerId: [1],
       storageDir: ['./data/certs'],
       rsaKeySize: [3072]
@@ -51,6 +51,7 @@ export class IssueRootComponent {
 
   submit() {
     if (this.form.invalid) return;
+
     const v = { ...this.form.value } as any;
     v.validFrom = this.toIsoSeconds(v.validFrom);
     v.validTo   = this.toIsoSeconds(v.validTo);
@@ -58,13 +59,16 @@ export class IssueRootComponent {
     this.issuing = true;
     this.api.issueRoot(v).subscribe({
       next: (res: CertificateDTO) => {
+        // optional: show a quick success toast/alert
         alert(`Issued ROOT: ${res.subjectCN}`);
-        this.issuing = false;
+        // navigate to admin dashboard
+        this.router.navigate(['dashboard/admin'], { replaceUrl: true, state: { flash: `Root created: ${res.subjectCN}` } });
       },
       error: (err) => {
-        alert('Greška: ' + (err?.error || err?.message));
-        this.issuing = false;
+        const msg = err?.error?.message || err?.error || err?.message || 'Unexpected error';
+        alert('Greška: ' + msg);
       }
-    });
+    }).add(() => this.issuing = false);
   }
+
 }

@@ -11,11 +11,6 @@ import { AuthService } from '../../../services/auth.service';
   styleUrls: ['./user-dashboard.component.css']
 })
 export class UserDashboardComponent {
-  stats = [
-    { label: 'My Certificates', value: '—' },
-    { label: 'Active',          value: '—' },
-    { label: 'Revoked',         value: '—' },
-  ];
 
   constructor(private auth: AuthService, private router: Router) {}
 

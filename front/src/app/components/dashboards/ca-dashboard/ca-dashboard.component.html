@@ -13,14 +13,6 @@
       </div>
     </header>
 
-    <!-- Stats -->
-    <section class="stats">
-      <div class="stat" *ngFor="let s of stats">
-        <div class="stat-value">{{ s.value }}</div>
-        <div class="stat-label">{{ s.label }}</div>
-      </div>
-    </section>
-
     <!-- Quick actions -->
     <section class="card">
       <div class="card-head">
@@ -45,12 +37,6 @@
           <div class="icon">🗂️</div>
           <div class="title">My Certificates</div>
           <div class="desc">Browse, revoke and export.</div>
-        </a>
-
-        <a class="action" routerLink="/dashboard/admin/ca-users">
-          <div class="icon">👥</div>
-          <div class="title">CA Users</div>
-          <div class="desc">View operators in org.</div>
         </a>
       </div>
     </section>

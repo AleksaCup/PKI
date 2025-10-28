@@ -11,15 +11,9 @@ import { AuthService } from '../../../services/auth.service';
   styleUrls: ['./ca-dashboard.component.css']
 })
 export class CaDashboardComponent {
-  // stat placeholders — po želji možeš popuniti iz backenda
-  stats = [
-    { label: 'My CA certs', value: '—' },
-    { label: 'Issued EE',   value: '—' },
-    { label: 'Active',      value: '—' },
-    { label: 'Revoked',     value: '—' },
-  ];
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService, private router: Router) {}
 
   logout() {
     this.auth.logout();

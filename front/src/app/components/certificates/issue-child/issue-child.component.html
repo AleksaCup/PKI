@@ -25,13 +25,13 @@
         </select>
       </label>
 
-      <label class="label-col">CN
-        <input class="input" formControlName="cn" [placeholder]="kind==='INTERMEDIATE'?'MyOrg Intermediate CA':'api.myorg.rs'" />
+      <label class="label-col">Common Name (CN)
+        <input class="input" formControlName="cn" placeholder="Organization Certificate" />
       </label>
-      <label class="label-col">O <input class="input" formControlName="o" placeholder="MyOrg" /></label>
-      <label class="label-col">OU<input class="input" formControlName="ou" [placeholder]="kind==='INTERMEDIATE'?'Security':'IT'" /></label>
-      <label class="label-col">C <input class="input" formControlName="c" placeholder="RS" /></label>
-      <label class="label-col">E <input class="input" formControlName="e" type="email" [placeholder]="kind==='INTERMEDIATE'?'ca@myorg.rs':'devops@myorg.rs'" /></label>
+      <label class="label-col">Organization (O) <input class="input" formControlName="o" placeholder="Organization" /></label>
+      <label class="label-col">Organization Unit (OU)<input class="input" formControlName="ou" placeholder="Unit" /></label>
+      <label class="label-col">Country (C) <input class="input" formControlName="c" placeholder="RS" /></label>
+      <label class="label-col">Email (E) <input class="input" formControlName="e" type="email" placeholder="email@org.rs" /></label>
 
       <label class="label-col">Valid From<input class="input" formControlName="validFrom" type="datetime-local" /></label>
       <label class="label-col">Valid To  <input class="input" formControlName="validTo"   type="datetime-local" /></label>

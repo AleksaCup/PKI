@@ -30,6 +30,7 @@ export class AdminDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    window.scrollTo({top: 0, behavior: 'smooth'});
     forkJoin({
       certs: this.certApi.list(true),
       users: this.adminApi.listCaUsers()

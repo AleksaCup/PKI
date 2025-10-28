@@ -19,16 +19,16 @@
     </div>
 
     <form class="grid" [formGroup]="form" (ngSubmit)="submit()">
-      <label class="label-col">Common Name (CN)<input class="input" formControlName="cn" placeholder="MyOrg Root CA" /></label>
-      <label class="label-col">Organization (O)<input class="input" formControlName="o" placeholder="MyOrg" /></label>
-      <label class="label-col">Org Unit (OU)<input class="input" formControlName="ou" placeholder="Security" /></label>
+      <label class="label-col">Common Name (CN)<input class="input" formControlName="cn" placeholder="Organization Certificate" /></label>
+      <label class="label-col">Organization (O)<input class="input" formControlName="o" placeholder="Organization" /></label>
+      <label class="label-col">Org Unit (OU)<input class="input" formControlName="ou" placeholder="Unit" /></label>
       <label class="label-col">Country (C)<input class="input" formControlName="c" placeholder="RS" /></label>
-      <label class="label-col">Email (E)<input class="input" formControlName="e" type="email" placeholder="root@myorg.rs" /></label>
+      <label class="label-col">Email (E)<input class="input" formControlName="e" type="email" placeholder="email@org.rs" /></label>
 
       <label class="label-col">Valid From<input class="input" formControlName="validFrom" type="datetime-local" /></label>
       <label class="label-col">Valid To<input class="input" formControlName="validTo" type="datetime-local" /></label>
 
-      <label class="label-col">Organization tag<input class="input" formControlName="organization" /></label>
+      <label class="label-col">Organization tag<input class="input" formControlName="organization" placeholder="Organization Tag" /></label>
       <label class="label-col">Owner ID<input class="input" formControlName="ownerId" type="number" /></label>
 
       <label class="label-col span-2">Storage Directory<input class="input" formControlName="storageDir" /></label>
