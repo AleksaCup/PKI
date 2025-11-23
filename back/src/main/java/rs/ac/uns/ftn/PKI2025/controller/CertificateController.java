@@ -70,7 +70,7 @@ public class CertificateController {
         byte[] data = service.exportToPKCS12(id, password);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=certificate.p12")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentType(MediaType.valueOf("application/x-pkcs12"))
                 .body(data);
     }
 

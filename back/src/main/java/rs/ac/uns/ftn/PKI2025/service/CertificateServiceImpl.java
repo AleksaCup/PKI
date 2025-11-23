@@ -530,14 +530,10 @@ public class CertificateServiceImpl implements CertificateService {
 
             X509Certificate[] chainArr = chain.toArray(new X509Certificate[0]);
 
-            // 3) PKCS#12 keystore
+            // 3) PKCS#12 keystore (koristimo istu semantiku kao za JKS)
             KeyStore ks = KeyStore.getInstance("PKCS12");
             ks.load(null, null);
-            String alias = certEntity.getSerialNumber();
-
-            KeyStore.PrivateKeyEntry entry = new KeyStore.PrivateKeyEntry(leafKey, chainArr);
-            KeyStore.PasswordProtection prot = new KeyStore.PasswordProtection(password.toCharArray());
-            ks.setEntry(alias, entry, prot);
+            ks.setKeyEntry(certEntity.getSerialNumber(), leafKey, password.toCharArray(), chainArr);
 
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             ks.store(bos, password.toCharArray());
