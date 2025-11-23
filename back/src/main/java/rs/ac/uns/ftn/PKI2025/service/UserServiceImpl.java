@@ -56,7 +56,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email);
     }
 
-    
     @Override
     public User createCaUser(CreateCaUserDTO dto) {
         if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
