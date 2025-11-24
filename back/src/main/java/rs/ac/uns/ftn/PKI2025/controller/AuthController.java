@@ -8,9 +8,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.annotation.*;
 
-import rs.ac.uns.ftn.PKI2025.dto.LoginRequest;
-import rs.ac.uns.ftn.PKI2025.dto.LoginResponse;
-import rs.ac.uns.ftn.PKI2025.dto.RegistrationRequest;
+import rs.ac.uns.ftn.PKI2025.dto.LoginRequestDTO;
+import rs.ac.uns.ftn.PKI2025.dto.LoginResponseDTO;
+import rs.ac.uns.ftn.PKI2025.dto.RegistrationRequestDTO;
 import rs.ac.uns.ftn.PKI2025.entity.User;
 import rs.ac.uns.ftn.PKI2025.security.JwtService;
 import rs.ac.uns.ftn.PKI2025.service.AuthService;
@@ -33,7 +33,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody RegistrationRequest request) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody RegistrationRequestDTO request) {
         try {
             User registered = userService.registerNewUser(request);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -61,9 +61,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequestDTO request) {
         try {
-            LoginResponse resp = authService.login(request);
+            LoginResponseDTO resp = authService.login(request);
             return ResponseEntity.ok(resp);
         } catch (BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

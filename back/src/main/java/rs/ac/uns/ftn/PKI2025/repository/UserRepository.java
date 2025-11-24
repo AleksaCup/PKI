@@ -6,7 +6,7 @@ import rs.ac.uns.ftn.PKI2025.entity.User;
 import java.util.List;
 import java.util.Optional;
 
-import rs.ac.uns.ftn.PKI2025.entity.Role;
+import rs.ac.uns.ftn.PKI2025.enums.Role;
 
 
 public interface UserRepository extends JpaRepository<User, Long> {

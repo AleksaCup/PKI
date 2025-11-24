@@ -1,6 +1,8 @@
 package rs.ac.uns.ftn.PKI2025.crypto;
 
 import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x500.X500NameBuilder;
+import org.bouncycastle.asn1.x500.style.BCStyle;
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
 
 import java.io.FileWriter;
@@ -29,20 +31,25 @@ public final class CryptoUtils {
     }
 
     public static X500Name subjectFrom(String cn, String o, String ou, String c, String e) {
-        StringBuilder sb = new StringBuilder();
-        if (cn != null && !cn.isBlank()) sb.append("CN=").append(cn);
-        if (o  != null && !o.isBlank())  { if (!sb.isEmpty()) sb.append(","); sb.append("O=").append(o); }
-        if (ou != null && !ou.isBlank()) { if (!sb.isEmpty()) sb.append(","); sb.append("OU=").append(ou); }
-        if (c  != null && !c.isBlank())  { if (!sb.isEmpty()) sb.append(","); sb.append("C=").append(c); }
-        if (e  != null && !e.isBlank())  { if (!sb.isEmpty()) sb.append(","); sb.append("E=").append(e); }
-        return new X500Name(sb.toString());
+        return new X500NameBuilder(BCStyle.INSTANCE)
+                .addRDN(BCStyle.CN, cn)
+                .addRDN(BCStyle.O, o)
+                .addRDN(BCStyle.OU, ou)
+                .addRDN(BCStyle.C, c)
+                .addRDN(BCStyle.EmailAddress, e)
+                .build();
     }
 
-    public static void writePem(Object obj, String filePath) {
-        try (JcaPEMWriter w = new JcaPEMWriter(new FileWriter(filePath))) {
-            w.writeObject(obj);
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to write PEM: " + filePath, e);
-        }
+    public static X500Name buildCanonicalSubject(String cn, String o, String ou, String c, String e) {
+        X500NameBuilder b = new X500NameBuilder(BCStyle.INSTANCE);
+
+        // canonical RDN order used by Java X509Principal:
+        b.addRDN(BCStyle.EmailAddress, e);
+        b.addRDN(BCStyle.C, c);
+        b.addRDN(BCStyle.OU, ou);
+        b.addRDN(BCStyle.O, o);
+        b.addRDN(BCStyle.CN, cn);
+
+        return b.build();
     }
 }

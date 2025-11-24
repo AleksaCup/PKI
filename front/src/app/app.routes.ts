@@ -25,7 +25,7 @@ export const routes: Routes = [
   { path: 'dashboard/admin/ca-users', component: CaUsersComponent },
   { path: 'admin', component: AdminDashboardComponent },
   { path: 'certificates', component: CertificateListComponent },
-  { path: 'certificates/issue/root', component: IssueRootComponent },
+  { path: 'certificates/issue/root', component: IssueRootComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_ADMIN'] } },
   { path: 'certificates/issue/intermediate', component: IssueChildComponent, data: { kind: 'INTERMEDIATE' } },
   { path: 'certificates/issue/end-entity', component: IssueChildComponent, data: { kind: 'END_ENTITY' } },
 

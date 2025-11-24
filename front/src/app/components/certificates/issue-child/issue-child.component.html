@@ -7,11 +7,20 @@
         <p class="hint" *ngIf="kind==='END_ENTITY'">Server/Client TLS with optional DNS SANs.</p>
       </div>
       <div>
-        <select class="input compact" [ngModel]="selectedType" (ngModelChange)="onTypeChange($event)">
-          <option value="INTERMEDIATE">INTERMEDIATE (CA)</option>
+        <select class="input compact"
+          [ngModel]="selectedType"
+          (ngModelChange)="onTypeChange($event)">
+
+          <!-- ADMIN vidi sve -->
+          <option value="ROOT" *ngIf="currentRole==='ROLE_ADMIN'">ROOT</option>
+          <option value="INTERMEDIATE" *ngIf="currentRole==='ROLE_ADMIN' || currentRole==='ROLE_CA'">
+            INTERMEDIATE (CA)
+          </option>
+
+          <!-- END-ENTITY vide svi -->
           <option value="END_ENTITY">END-ENTITY</option>
-          <option value="ROOT">ROOT</option>
         </select>
+
       </div>
     </div>
 
@@ -45,7 +54,13 @@
       <label class="label-col">Organization<input class="input" formControlName="organization" /></label>
       <label class="label-col">Owner ID<input class="input" formControlName="ownerId" type="number" /></label>
       <label class="label-col span-2">Storage Dir<input class="input" formControlName="storageDir" /></label>
-      <label class="label-col span-2">RSA Key Size<input class="input" formControlName="rsaKeySize" type="number" /></label>
+      <label class="label-col span-2">RSA Key Size
+        <select class="input" formControlName="rsaKeySize">
+          <option [value]="2048">2048</option>
+          <option [value]="3072">3072</option>
+          <option [value]="4096">4096</option>
+        </select>
+      </label>
 
       <div class="actions span-2">
         <button class="btn" type="submit" [disabled]="issuing || form.invalid">Issue {{ kind }}</button>

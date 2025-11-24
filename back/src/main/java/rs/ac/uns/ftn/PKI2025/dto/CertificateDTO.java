@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import rs.ac.uns.ftn.PKI2025.entity.Certificate;
-import rs.ac.uns.ftn.PKI2025.entity.CertificateType;
+import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 
 import java.time.LocalDateTime;
 

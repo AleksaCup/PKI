@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.PKI2025.entity;
 
 import jakarta.persistence.*;
+import rs.ac.uns.ftn.PKI2025.enums.Role;
 
 import java.time.Instant;
 

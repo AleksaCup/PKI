@@ -15,6 +15,11 @@ export class CertificateListComponent {
   items: CertificateDTO[] = [];
   loading = true;
 
+  // ROLE FLAGS
+  isAdmin = false;
+  isCA = false;
+  isUser = false;
+
   allowedReasons = [
     'UNSPECIFIED','KEY_COMPROMISE','CA_COMPROMISE','AFFILIATION_CHANGED',
     'SUPERSEDED','CESSATION_OF_OPERATION','CERTIFICATE_HOLD',
@@ -27,26 +32,36 @@ export class CertificateListComponent {
     private api: CertificateService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
+    this.detectRole();
     this.refresh();
   }
 
-  /** normalize: trim + lower */
+  // -------------------------------------------------------
+  // ROLE DETECTION
+  // -------------------------------------------------------
+  private detectRole() {
+    const { role } = this.readUserFromLocalStorage();
+
+    this.isAdmin = role === 'ROLE_ADMIN';
+    this.isCA = role === 'ROLE_CA';
+    this.isUser = role === 'ROLE_USER';
+  }
+
+  // -------------------------------------------------------
+  // Helpers
+  // -------------------------------------------------------
   private normalizeOrg(s: unknown): string | null {
     if (typeof s !== 'string') return null;
     const t = s.trim();
     return t ? t.toLowerCase() : null;
   }
 
-  /** Org iz DTO: organization > subjectO > DN(O=...) */
   private getOrgFromCert(c: CertificateDTO): string | null {
-    // @ts-ignore prefer server field if present
     if ((c as any).organization) return String((c as any).organization);
-    // @ts-ignore subjectO if present
-    if ((c as any).subjectO && typeof (c as any).subjectO === 'string') {
+    if ((c as any).subjectO && typeof (c as any).subjectO === 'string')
       return (c as any).subjectO as string;
-    }
-    // @ts-ignore DN fallback
-    const dn: string | undefined = (c as any).subjectDN || (c as any).subject || undefined;
+
+    const dn: string | undefined = (c as any).subjectDN || (c as any).subject;
     if (dn) {
       const m = /(?:^|,\s*)O=([^,]+)/.exec(dn);
       if (m && m[1]) return m[1].trim();
@@ -63,28 +78,30 @@ export class CertificateListComponent {
       if (!raw) return { id: null, role: null, org: null };
       const u = JSON.parse(raw);
       const id = Number(u?.id ?? u?.userId ?? u?.uid);
-      const role = (u?.role ?? null) as string | null;
-      const org = (u?.organization ?? null) as string | null;
+      const role = u?.role ?? null;
+      const org = u?.organization ?? null;
       return { id: Number.isNaN(id) ? null : id, role, org };
     } catch {
       return { id: null, role: null, org: null };
     }
   }
 
+  // -------------------------------------------------------
+  // Data loading
+  // -------------------------------------------------------
   refresh() {
     this.loading = true;
 
     const { id, role, org } = this.readUserFromLocalStorage();
     const isAdmin = id === 1 || role === 'ROLE_ADMIN';
     const isCA = role === 'ROLE_CA';
+
     const targetOrgNorm = this.normalizeOrg(org);
 
-    // ako backend koristi flag da vrati sve za admina, prosledimo ga:
     this.api.list(isAdmin).subscribe({
       next: (res) => {
         let list = res;
 
-        // CA vidi samo svoju organizaciju
         if (!isAdmin && isCA && targetOrgNorm) {
           list = res.filter(c => this.normalizeOrg(this.getOrgFromCert(c)) === targetOrgNorm);
         }
@@ -96,6 +113,9 @@ export class CertificateListComponent {
     });
   }
 
+  // -------------------------------------------------------
+  // Actions
+  // -------------------------------------------------------
   revoke(serial: string) {
     const reason = this.revocationReasons[serial] || 'UNSPECIFIED';
     this.api.revoke(serial, reason).subscribe({

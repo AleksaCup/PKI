@@ -1,7 +1,7 @@
 package rs.ac.uns.ftn.PKI2025.repository;
 
 import rs.ac.uns.ftn.PKI2025.entity.Certificate;
-import rs.ac.uns.ftn.PKI2025.entity.CertificateType;
+import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

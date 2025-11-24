@@ -24,7 +24,7 @@ export class CertificateService {
 
   /** Izdavanje INTERMEDIATE ili END_ENTITY sertifikata */
   issueChild(req: ChildIssueRequest): Observable<CertificateDTO> {
-    return this.http.post<CertificateDTO>(`${this.base}/issue`, req);
+    return this.http.post<CertificateDTO>(`${this.base}/child`, req);
   }
 
   /** Povlačenje (revocation) sertifikata */

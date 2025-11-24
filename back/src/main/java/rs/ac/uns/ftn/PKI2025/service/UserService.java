@@ -1,6 +1,6 @@
 package rs.ac.uns.ftn.PKI2025.service;
 
-import rs.ac.uns.ftn.PKI2025.dto.RegistrationRequest;
+import rs.ac.uns.ftn.PKI2025.dto.RegistrationRequestDTO;
 import rs.ac.uns.ftn.PKI2025.entity.User;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.Optional;
 import rs.ac.uns.ftn.PKI2025.dto.CreateCaUserDTO;
 
 public interface UserService {
-    User registerNewUser(RegistrationRequest request) throws Exception;
+    User registerNewUser(RegistrationRequestDTO request) throws Exception;
     String createVerificationToken(User user);
     String confirmVerificationToken(String token) throws Exception;
     User createCaUser(CreateCaUserDTO dto);

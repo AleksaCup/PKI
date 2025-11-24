@@ -32,7 +32,13 @@
       <label class="label-col">Owner ID<input class="input" formControlName="ownerId" type="number" /></label>
 
       <label class="label-col span-2">Storage Directory<input class="input" formControlName="storageDir" /></label>
-      <label class="label-col span-2">RSA Key Size<input class="input" formControlName="rsaKeySize" type="number" /></label>
+      <label class="label-col span-2">RSA Key Size
+        <select class="input" formControlName="rsaKeySize">
+          <option [value]="2048">2048</option>
+          <option [value]="3072">3072</option>
+          <option [value]="4096">4096</option>
+        </select>
+      </label>
 
       <div class="actions span-2">
         <button class="btn" [disabled]="issuing || form.invalid">Issue ROOT</button>
