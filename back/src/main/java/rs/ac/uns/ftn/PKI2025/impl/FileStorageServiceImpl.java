@@ -94,10 +94,18 @@ public class FileStorageServiceImpl implements FileStorageService {
 
         try {
             // leaf
-            chain.add(PemUtils.readX509(certEntity.getCertificatePath()));
+            X509Certificate leafCert = PemUtils.readX509(certEntity.getCertificatePath());
+            chain.add(leafCert);
 
             String current = certEntity.getIssuerSerialNumber();
 
+            // KLJUČNA PROVERA: ako je root (self-signed), ne dodajemo issuer ponovo
+            if (certEntity.getSerialNumber().equals(current)) {
+                // Root sertifikat - već je dodat kao leaf, samo ga vratimo
+                return chain;
+            }
+
+            // Inače, gradimo lanac do root-a
             while (current != null) {
                 var opt = certRepo.findBySerialNumber(current);
                 if (opt.isEmpty()) break;
@@ -105,7 +113,10 @@ public class FileStorageServiceImpl implements FileStorageService {
                 Certificate issuer = opt.get();
                 chain.add(PemUtils.readX509(issuer.getCertificatePath()));
 
-                if (issuer.getSerialNumber().equals(issuer.getIssuerSerialNumber())) break;
+                // Ako smo stigli do root-a (self-signed), stop
+                if (issuer.getSerialNumber().equals(issuer.getIssuerSerialNumber())) {
+                    break;
+                }
 
                 current = issuer.getIssuerSerialNumber();
             }
