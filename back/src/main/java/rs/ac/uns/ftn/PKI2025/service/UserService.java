@@ -16,5 +16,7 @@ public interface UserService {
     List<User> findAllCaUsers();
     Optional<User> findUserByEmail(String email);
     Optional<User> findUserById(Long id);
+    List<User> findAllUsers();
+    List<User> findUsersByOrganization(String org);
 
 }

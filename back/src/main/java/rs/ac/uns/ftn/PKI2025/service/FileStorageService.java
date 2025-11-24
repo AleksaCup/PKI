@@ -12,13 +12,9 @@ public interface FileStorageService {
 
     void ensureDirectoryExists(String dir);
 
-    FilePaths saveCertificateFiles(
-            String baseDir,
-            String serial,
-            X509Certificate certificate,
-            KeyPair keyPair,
-            String organization
-    );
+    FilePaths saveCertificateFiles(String baseDir, String serial, X509Certificate certificate, KeyPair keyPair, String organization);
+
+    String saveCSR(String baseDir, String csrPem, String ownerEmail);
 
     X509Certificate loadCertificate(String path) throws Exception;
 

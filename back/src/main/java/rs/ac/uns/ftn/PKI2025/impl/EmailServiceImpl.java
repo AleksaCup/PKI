@@ -12,7 +12,6 @@ import rs.ac.uns.ftn.PKI2025.service.EmailService;
 public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
-    private final Logger logger = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     public EmailServiceImpl(JavaMailSender mailSender) {
         this.mailSender = mailSender;
@@ -32,7 +31,6 @@ public class EmailServiceImpl implements EmailService {
         try {
             mailSender.send(message);
         } catch (Exception e) {
-            logger.error("Failed to send verification email to {}", to, e);
             throw e;
         }
     }

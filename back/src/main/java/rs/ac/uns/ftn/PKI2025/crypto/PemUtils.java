@@ -1,6 +1,8 @@
 package rs.ac.uns.ftn.PKI2025.crypto;
 
 import org.bouncycastle.asn1.pkcs.PrivateKeyInfo;
+import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x500.style.BCStyle;
 import org.bouncycastle.cert.X509CertificateHolder;
 import org.bouncycastle.openssl.PEMKeyPair;
 import org.bouncycastle.openssl.PEMParser;
@@ -64,4 +66,21 @@ public final class PemUtils {
         PublicKey pub = readPublicKeyFromCert(certPemPath);
         return new KeyPair(pub, priv);
     }
+
+    public static String getRdnValue(X500Name name, String attr) {
+        var oid = switch (attr.toUpperCase()) {
+            case "CN" -> BCStyle.CN;
+            case "O" -> BCStyle.O;
+            case "OU" -> BCStyle.OU;
+            case "C" -> BCStyle.C;
+            case "EMAIL", "EMAILADDRESS" -> BCStyle.EmailAddress;
+            default -> throw new IllegalArgumentException("Unknown RDN attribute: " + attr);
+        };
+
+        var rdns = name.getRDNs(oid);
+        if (rdns == null || rdns.length == 0) return null;
+
+        return rdns[0].getFirst().getValue().toString();
+    }
+
 }

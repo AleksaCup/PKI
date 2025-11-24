@@ -5,11 +5,12 @@
         <h2>Issue Root Certificate</h2>
         <p class="hint">Self-signed CA certificate with keyCertSign and cRLSign.</p>
       </div>
+
       <div>
         <select
           class="input compact"
           [ngModel]="'ROOT'"
-          (ngModelChange)="$event==='INTERMEDIATE'?router.navigate(['/certificates/issue/intermediate']):$event==='END_ENTITY'?router.navigate(['/certificates/issue/end-entity']):null"
+          (ngModelChange)="onTypeChange($event)"
         >
           <option value="ROOT">ROOT</option>
           <option value="INTERMEDIATE">INTERMEDIATE (CA)</option>
@@ -19,19 +20,43 @@
     </div>
 
     <form class="grid" [formGroup]="form" (ngSubmit)="submit()">
-      <label class="label-col">Common Name (CN)<input class="input" formControlName="cn" placeholder="Organization Certificate" /></label>
-      <label class="label-col">Organization (O)<input class="input" formControlName="o" placeholder="Organization" /></label>
-      <label class="label-col">Org Unit (OU)<input class="input" formControlName="ou" placeholder="Unit" /></label>
-      <label class="label-col">Country (C)<input class="input" formControlName="c" placeholder="RS" /></label>
-      <label class="label-col">Email (E)<input class="input" formControlName="e" type="email" placeholder="email@org.rs" /></label>
 
-      <label class="label-col">Valid From<input class="input" formControlName="validFrom" type="datetime-local" /></label>
-      <label class="label-col">Valid To<input class="input" formControlName="validTo" type="datetime-local" /></label>
+      <label class="label-col">Common Name (CN)
+        <input class="input" formControlName="cn" placeholder="Organization Root CA" />
+      </label>
 
-      <label class="label-col">Organization tag<input class="input" formControlName="organization" placeholder="Organization Tag" /></label>
-      <label class="label-col">Owner ID<input class="input" formControlName="ownerId" type="number" /></label>
+      <label class="label-col">Organization (O)
+        <input class="input" formControlName="o" placeholder="Organization" />
+      </label>
 
-      <label class="label-col span-2">Storage Directory<input class="input" formControlName="storageDir" /></label>
+      <label class="label-col">Org Unit (OU)
+        <input class="input" formControlName="ou" placeholder="Unit" />
+      </label>
+
+      <label class="label-col">Country (C)
+        <input class="input" formControlName="c" placeholder="RS" />
+      </label>
+
+      <label class="label-col">Email (E)
+        <input class="input" formControlName="e" type="email" placeholder="root@example.rs" />
+      </label>
+
+      <label class="label-col">Valid From
+        <input class="input" formControlName="validFrom" type="datetime-local" />
+      </label>
+
+      <label class="label-col">Valid To
+        <input class="input" formControlName="validTo" type="datetime-local" />
+      </label>
+
+      <label class="label-col">Organization Tag
+        <input class="input" formControlName="organization" placeholder="FTN" />
+      </label>
+
+      <label class="label-col span-2">Storage Directory
+        <input class="input" formControlName="storageDir" />
+      </label>
+
       <label class="label-col span-2">RSA Key Size
         <select class="input" formControlName="rsaKeySize">
           <option [value]="2048">2048</option>
@@ -41,7 +66,7 @@
       </label>
 
       <div class="actions span-2">
-        <button class="btn" [disabled]="issuing || form.invalid">Issue ROOT</button>
+        <button class="btn" type="submit" [disabled]="issuing || form.invalid">Issue ROOT</button>
       </div>
     </form>
   </section>

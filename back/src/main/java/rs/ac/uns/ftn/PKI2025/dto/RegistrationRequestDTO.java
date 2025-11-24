@@ -10,7 +10,6 @@ import lombok.Setter;
 public class RegistrationRequestDTO {
 
 
-    // Getters and setters
     @Email
     @NotBlank
     private String email;

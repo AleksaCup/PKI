@@ -6,25 +6,22 @@
         <p class="hint" *ngIf="kind==='INTERMEDIATE'">Signed by selected CA, CA=true, keyCertSign+cRLSign.</p>
         <p class="hint" *ngIf="kind==='END_ENTITY'">Server/Client TLS with optional DNS SANs.</p>
       </div>
+
       <div>
         <select class="input compact"
           [ngModel]="selectedType"
           (ngModelChange)="onTypeChange($event)">
-
-          <!-- ADMIN vidi sve -->
+          
           <option value="ROOT" *ngIf="currentRole==='ROLE_ADMIN'">ROOT</option>
-          <option value="INTERMEDIATE" *ngIf="currentRole==='ROLE_ADMIN' || currentRole==='ROLE_CA'">
-            INTERMEDIATE (CA)
-          </option>
-
-          <!-- END-ENTITY vide svi -->
+          <option value="INTERMEDIATE" *ngIf="currentRole==='ROLE_ADMIN' || currentRole==='ROLE_CA'">INTERMEDIATE (CA)</option>
           <option value="END_ENTITY">END-ENTITY</option>
         </select>
-
       </div>
     </div>
 
     <form class="grid" [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- ISSUER -->
       <label class="label-col span-2">Issuer
         <select class="input" formControlName="issuerSerialNumber" required>
           <option value="">— select issuer —</option>
@@ -34,26 +31,63 @@
         </select>
       </label>
 
+      <!-- CN / O / OU / C / E -->
       <label class="label-col">Common Name (CN)
-        <input class="input" formControlName="cn" placeholder="Organization Certificate" />
+        <input class="input" formControlName="cn" />
       </label>
-      <label class="label-col">Organization (O) <input class="input" formControlName="o" placeholder="Organization" /></label>
-      <label class="label-col">Organization Unit (OU)<input class="input" formControlName="ou" placeholder="Unit" /></label>
-      <label class="label-col">Country (C) <input class="input" formControlName="c" placeholder="RS" /></label>
-      <label class="label-col">Email (E) <input class="input" formControlName="e" type="email" placeholder="email@org.rs" /></label>
 
-      <label class="label-col">Valid From<input class="input" formControlName="validFrom" type="datetime-local" /></label>
-      <label class="label-col">Valid To  <input class="input" formControlName="validTo"   type="datetime-local" /></label>
+      <label class="label-col">Organization (O)
+        <input class="input" formControlName="o" />
+      </label>
 
+      <label class="label-col">Organization Unit (OU)
+        <input class="input" formControlName="ou" />
+      </label>
+
+      <label class="label-col">Country (C)
+        <input class="input" formControlName="c" />
+      </label>
+
+      <label class="label-col">Email (E)
+        <input class="input" type="email" formControlName="e" />
+      </label>
+
+      <label class="label-col">Valid From
+        <input class="input" type="datetime-local" formControlName="validFrom" />
+      </label>
+
+      <label class="label-col">Valid To
+        <input class="input" type="datetime-local" formControlName="validTo" />
+      </label>
+
+      <!-- SAN only for END_ENTITY -->
       <ng-container *ngIf="kind==='END_ENTITY'">
-        <label class="label-col span-2">SANs (comma-separated DNS)
-          <input class="input" formControlName="subjectAltNames" placeholder="api.myorg.rs,www.myorg.rs" />
+        <label class="label-col span-2">SubjectAltNames (comma-separated)
+          <input class="input" formControlName="subjectAltNames" />
         </label>
       </ng-container>
 
-      <label class="label-col">Organization<input class="input" formControlName="organization" /></label>
-      <label class="label-col">Owner ID<input class="input" formControlName="ownerId" type="number" /></label>
-      <label class="label-col span-2">Storage Dir<input class="input" formControlName="storageDir" /></label>
+      <!-- ORGANIZATION -->
+      <label class="label-col">Organization
+        <input class="input" formControlName="organization" />
+      </label>
+
+      <!-- OWNER DROPDOWN -->
+      <label class="label-col">Owner
+        <select class="input" formControlName="ownerId" required>
+          <option value="">— select owner —</option>
+          <option *ngFor="let u of users" [value]="u.id">
+            {{ formatUserLabel(u) }}
+          </option>
+        </select>
+      </label>
+
+
+      <!-- STORAGE -->
+      <label class="label-col span-2">Storage Dir
+        <input class="input" formControlName="storageDir" />
+      </label>
+
       <label class="label-col span-2">RSA Key Size
         <select class="input" formControlName="rsaKeySize">
           <option [value]="2048">2048</option>
@@ -65,6 +99,7 @@
       <div class="actions span-2">
         <button class="btn" type="submit" [disabled]="issuing || form.invalid">Issue {{ kind }}</button>
       </div>
+
     </form>
   </section>
 </div>

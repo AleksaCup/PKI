@@ -59,6 +59,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public List<User> findAllUsers() {
+        return userRepository.findAll();
+    }
+
+    @Override
+    public List<User> findUsersByOrganization(String org) {
+        return userRepository.findByOrganization(org)
+                .stream()
+                .filter(u -> u.getRole() != Role.ROLE_ADMIN)
+                .toList();
+    }
+
+
+    @Override
     public User createCaUser(CreateCaUserDTO dto) {
         if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
             throw new RuntimeException("User with this email already exists!");

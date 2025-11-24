@@ -1,4 +1,3 @@
-// rs.ac.uns.ftn.asd.ProjekaInfBez2025.controller.CrlController
 package rs.ac.uns.ftn.PKI2025.controller;
 
 import org.springframework.http.MediaType;
@@ -12,7 +11,6 @@ public class CrlController {
     private final CrlService crlService;
     public CrlController(CrlService crlService) { this.crlService = crlService; }
 
-    // CRL Distribution Point URL: /api/crl/{issuerSerial}
     @GetMapping(value = "/{issuerSerial}", produces = "application/pkix-crl")
     public ResponseEntity<byte[]> getCrl(@PathVariable String issuerSerial) {
         byte[] der = crlService.getLatestCRL(issuerSerial);
@@ -21,7 +19,6 @@ public class CrlController {
                 .body(der);
     }
 
-    // (opciono) force regenerate
     @PostMapping("/{issuerSerial}/regenerate")
     public ResponseEntity<Void> regenerate(@PathVariable String issuerSerial) {
         crlService.generateAndStoreCRL(issuerSerial);

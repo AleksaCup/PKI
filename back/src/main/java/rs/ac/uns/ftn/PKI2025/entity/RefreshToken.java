@@ -13,7 +13,7 @@ public class RefreshToken {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Hash osveživačkog tokena (radi bezbednosti)
+    // Hash refresh tokena (zbog bezbednosti)
     @Column(nullable = false, unique = true)
     private String tokenHash;
 
@@ -28,6 +28,6 @@ public class RefreshToken {
 
     private Instant createdAt = Instant.now();
 
-    // rotacija — ako se token zameni novim, čuvamo ID novog
+    // rotacija — ako se token zameni novim cuva se id novog
     private Long replacedByTokenId;
 }

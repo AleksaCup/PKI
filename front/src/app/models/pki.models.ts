@@ -27,3 +27,13 @@ export interface ChildIssueRequest {
   storageDir?: string; rsaKeySize?: number;
   subjectAltNames?: string[]; // samo za END_ENTITY
 }
+
+export interface CsrIssueRequest {
+  issuerSerialNumber: string;
+  csrPem: string;
+  validFrom: string;
+  validTo: string;
+  organization?: string;
+  storageDir?: string;
+  ownerId?: number;
+}

@@ -32,25 +32,10 @@ public class PasswordValidator {
         if (!DIGIT.matcher(password).find()) errors.add("Password must contain a digit.");
         if (!SPECIAL.matcher(password).find()) errors.add("Password must contain a special character.");
 
-        // Optional: check against common passwords
         if (COMMON_PASSWORDS.contains(password.toLowerCase())) {
             errors.add("Password is too common and easily guessable.");
         }
 
         return errors;
-    }
-
-    public static String strengthLabel(String password) {
-        int score = 0;
-        if (password.length() >= 12) score++;
-        if (password.length() >= 16) score++;
-        if (UPPER.matcher(password).find()) score++;
-        if (LOWER.matcher(password).find()) score++;
-        if (DIGIT.matcher(password).find()) score++;
-        if (SPECIAL.matcher(password).find()) score++;
-
-        if (score <= 2) return "WEAK";
-        if (score <= 4) return "MEDIUM";
-        return "STRONG";
     }
 }

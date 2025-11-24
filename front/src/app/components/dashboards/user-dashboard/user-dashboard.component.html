@@ -3,7 +3,9 @@
     <header class="head">
       <div>
         <h1>User Console</h1>
-        <p class="muted">View and export your certificates, and keep an eye on validity.</p>
+        <p class="muted">
+          Manage your own certificates: request new ones via CSR, download keystores and check revocation status.
+        </p>
       </div>
 
       <div class="head-actions">
@@ -19,31 +21,27 @@
       </div>
 
       <div class="grid-actions">
+        <!-- My certificates -->
         <a class="action" routerLink="/certificates">
           <div class="icon">🗂️</div>
           <div class="title">My Certificates</div>
-          <div class="desc">Download P12/JKS or see details.</div>
+          <div class="desc">View all certificates issued for your account and download P12/JKS.</div>
         </a>
 
-        <a class="action" routerLink="/certificates">
-          <div class="icon">⏳</div>
-          <div class="title">Expiring Soon</div>
-          <div class="desc">Review validity & plan renewal.</div>
+        <!-- Submit CSR -->
+        <a class="action" routerLink="/csr/upload">
+          <div class="icon">📤</div>
+          <div class="title">Submit CSR</div>
+          <div class="desc">Upload a Certificate Signing Request to get a new certificate issued.</div>
         </a>
 
-        <a class="action" routerLink="/certificates">
+        <!-- Revocation / CRL -->
+        <a class="action" routerLink="/crl">
           <div class="icon">🧾</div>
           <div class="title">Revocation Status</div>
-          <div class="desc">Check CRL information.</div>
+          <div class="desc">Check whether your certificates have been revoked (CRL view).</div>
         </a>
       </div>
     </section>
-
-    <!-- <section class="card light">
-      <div class="links">
-        <a class="link" routerLink="/certificates">Open certificate inventory →</a>
-        <a class="link danger" (click)="logout()">Sign out →</a>
-      </div>
-    </section> -->
   </div>
 </div>

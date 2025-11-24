@@ -107,26 +107,19 @@ public class AuthController {
             authService.logout(refreshToken);
             return ResponseEntity.ok(Map.of("message", "Logged out"));
         } catch (BadCredentialsException e) {
-            // Ako želiš idempotentno ponašanje:
-            // return ResponseEntity.ok(Map.of("message", "Logged out"));
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid refresh token"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Server error"));
         }
     }
 
-    /**
-     * Logout sa strane korisnika za SVE njegove refresh tokene.
-     * Možeš da tražiš access token (Authorization header) i iz njega pročitaš userId,
-     * ili da primiš userId u body-ju ako je admin endpoint. Ovde ću pokazati varijantu sa access token-om.
-     */
     @PostMapping("/logout-all")
     public ResponseEntity<?> logoutAll(@RequestHeader(name = "Authorization", required = false) String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Missing access token"));
         }
         try {
-            // Pročitaj claims iz ACCESS tokena
+            // citanje claims iz ACCESS tokena
             String access = authHeader.substring(7);
             Claims claims = jwtService.parseAccessClaims(access);
 

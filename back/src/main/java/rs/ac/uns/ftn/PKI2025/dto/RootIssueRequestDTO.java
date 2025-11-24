@@ -18,6 +18,6 @@ public class RootIssueRequestDTO {
     public String organization;
     public Long ownerId;
 
-    public String storageDir;     // npr. "./data/certs"
-    public Integer rsaKeySize;    // ako je null, service koristi 3072
+    public String storageDir;
+    public Integer rsaKeySize;
 }
