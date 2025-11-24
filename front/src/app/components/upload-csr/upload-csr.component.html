@@ -1,0 +1,94 @@
+<div class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Submit CSR</h2>
+        <p class="hint">
+          Paste or upload your Certificate Signing Request and choose the issuing CA.
+        </p>
+      </div>
+    </div>
+
+    <form class="grid" [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- Issuer -->
+      <label class="label-col span-2">
+        Issuer (CA)
+        <select class="input" formControlName="issuerSerialNumber" required>
+          <option value="">— select issuing CA —</option>
+          <option *ngFor="let i of issuers" [value]="i.serialNumber">
+            {{ i.subjectCN }} ({{ i.type }}) — {{ i.serialNumber }}
+          </option>
+        </select>
+      </label>
+
+      <!-- CSR textarea -->
+      <label class="label-col span-2">
+        CSR (PEM format)
+        <textarea
+          class="input textarea"
+          formControlName="csrPem"
+          rows="8"
+          placeholder="-----BEGIN CERTIFICATE REQUEST-----
+...
+-----END CERTIFICATE REQUEST-----"></textarea>
+      </label>
+
+      <!-- Upload file -->
+      <label class="label-col span-2">
+        Or upload CSR file
+        <input
+          type="file"
+          class="input"
+          accept=".csr,.pem,.txt"
+          (change)="onFileSelected($event)" />
+      </label>
+
+      <!-- Validity -->
+      <label class="label-col">
+        Valid From
+        <input
+          class="input"
+          type="datetime-local"
+          formControlName="validFrom" />
+      </label>
+
+      <label class="label-col">
+        Valid To
+        <input
+          class="input"
+          type="datetime-local"
+          formControlName="validTo" />
+      </label>
+
+      <!-- Organization (readonly) -->
+      <label class="label-col span-2">
+        Organization
+        <input
+          class="input"
+          formControlName="organization"
+          [readonly]="true"
+          placeholder="Organization" />
+      </label>
+
+      <!-- Storage dir -->
+      <label class="label-col span-2">
+        Storage Directory
+        <input
+          class="input"
+          formControlName="storageDir" />
+      </label>
+
+      <p class="hint span-2">
+        Generate the CSR locally (OpenSSL, keytool, etc.), keep your private key secret,
+        and only paste / upload the CSR here.
+      </p>
+
+      <div class="actions span-2">
+        <button class="btn" type="submit" [disabled]="submitting || form.invalid">
+          {{ submitting ? 'Submitting…' : 'Submit CSR' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

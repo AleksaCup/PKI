@@ -31,114 +31,183 @@ public class UserSeeder {
 
         User admin = new User();
         admin.setEmail("admin@pki.local");
-        admin.setFirstName("System");
-        admin.setLastName("Administrator");
+        admin.setFirstName("UNS");
+        admin.setLastName("PKI Admin");
         admin.setOrganization("FTN");
         admin.setEnabled(true);
         admin.setRole(Role.ROLE_ADMIN);
         admin.setPassword(passwordEncoder.encode("Admin@12345!"));
         userRepository.save(admin);
 
-        System.out.println("🟢 Admin user created: admin@pki.local / Admin@12345!");
+        System.out.println("🟢 Admin user created: admin@pki.local / Admin@12345! [FTN]");
     }
 
     private void seedCaUsers() {
-        if (!userRepository.existsByEmail("ana@myorg.rs")) {
-            User ana = new User();
-            ana.setEmail("ana@myorg.rs");
-            ana.setFirstName("Ana");
-            ana.setLastName("Jovanović");
-            ana.setOrganization("MyOrg");
-            ana.setEnabled(true);
-            ana.setRole(Role.ROLE_CA);
-            ana.setPassword(passwordEncoder.encode("Ana12345!"));
-            userRepository.save(ana);
-            System.out.println("🟢 CA user created: ana@myorg.rs / Ana12345! (MyOrg)");
-        }
-        else {
-            System.out.println("🟢 CA user: ana@myorg.rs / Ana12345! (MyOrg)");
+        seedCa(
+                "ftn-ca1@uns.ac.rs",
+                "FTN",
+                "CA-1",
+                "FTN",
+                "FtnCa1@123!"
+        );
+
+        seedCa(
+                "ftn-ca2@uns.ac.rs",
+                "FTN",
+                "CA-2",
+                "FTN",
+                "FtnCa2@123!"
+        );
+
+        seedCa(
+                "mf-ca1@uns.ac.rs",
+                "MF",
+                "CA-1",
+                "MF",
+                "MfCa1@123!"
+        );
+
+        seedCa(
+                "pmf-ca1@uns.ac.rs",
+                "PMF",
+                "CA-1",
+                "PMF",
+                "PmfCa1@123!"
+        );
+
+        seedCa(
+                "pf-ca1@uns.ac.rs",
+                "PF",
+                "CA-1",
+                "PF",
+                "PfCa1@123!"
+        );
+    }
+
+    private void seedCa(String email,
+                        String firstName,
+                        String lastName,
+                        String organization,
+                        String rawPassword) {
+
+        if (userRepository.existsByEmail(email)) {
+            System.out.println("🟡 CA user already exists: " + email);
+            return;
         }
 
-        if (!userRepository.existsByEmail("bob@acme.rs")) {
-            User bob = new User();
-            bob.setEmail("bob@acme.rs");
-            bob.setFirstName("Bob");
-            bob.setLastName("Marković");
-            bob.setOrganization("Acme");
-            bob.setEnabled(true);
-            bob.setRole(Role.ROLE_CA);
-            bob.setPassword(passwordEncoder.encode("Bob12345!"));
-            userRepository.save(bob);
-            System.out.println("🟢 CA user created: bob@acme.rs / Bob12345! (Acme)");
-        }
-        else {
-            System.out.println("🟢 CA user: bob@acme.rs / Bob12345! (Acme)");
-        }
+        User ca = new User();
+        ca.setEmail(email);
+        ca.setFirstName(firstName);
+        ca.setLastName(lastName);
+        ca.setOrganization(organization);
+        ca.setEnabled(true);
+        ca.setRole(Role.ROLE_CA);
+        ca.setPassword(passwordEncoder.encode(rawPassword));
+        userRepository.save(ca);
 
-        if (!userRepository.existsByEmail("mila@myorg.rs")) {
-            User mila = new User();
-            mila.setEmail("mila@myorg.rs");
-            mila.setFirstName("Mila");
-            mila.setLastName("Ilić");
-            mila.setOrganization("MyOrg");
-            mila.setEnabled(true);
-            mila.setRole(Role.ROLE_CA);
-            mila.setPassword(passwordEncoder.encode("Mila12345!"));
-            userRepository.save(mila);
-            System.out.println("🟢 CA user created: mila@myorg.rs / Mila12345! (MyOrg)");
-        }
-        else {
-            System.out.println("🟢 CA user: mila@myorg.rs / Mila12345! (MyOrg)");
-        }
+        System.out.printf("🟢 CA user created: %s / %s (%s)%n", email, rawPassword, organization);
     }
 
     private void seedRegularUsers() {
-        if (!userRepository.existsByEmail("user1@myorg.rs")) {
-            User u1 = new User();
-            u1.setEmail("user1@myorg.rs");
-            u1.setFirstName("Marko");
-            u1.setLastName("Petrović");
-            u1.setOrganization("MyOrg");
-            u1.setEnabled(true);
-            u1.setRole(Role.ROLE_USER);
-            u1.setPassword(passwordEncoder.encode("User12345!"));
-            userRepository.save(u1);
-            System.out.println("🟢 User created: user1@myorg.rs / User12345! (MyOrg)");
-        }
-        else {
-            System.out.println("🟢 User: user1@myorg.rs / User12345! (MyOrg)");
+        seedUser(
+                "student1@ftn.uns.ac.rs",
+                "Marko",
+                "Petrović",
+                "FTN",
+                "FtnUser1@123!"
+        );
+
+        seedUser(
+                "student2@ftn.uns.ac.rs",
+                "Jelena",
+                "Mihajlović",
+                "FTN",
+                "FtnUser2@123!"
+        );
+
+        seedUser(
+                "lab-sistem@ftn.uns.ac.rs",
+                "FTN",
+                "LabSystem",
+                "FTN",
+                "FtnLab@123!"
+        );
+
+        // MF
+        seedUser(
+                "doktor1@mf.uns.ac.rs",
+                "Ana",
+                "Jovanović",
+                "MF",
+                "MfUser1@123!"
+        );
+
+        seedUser(
+                "sistem@mf.uns.ac.rs",
+                "MF",
+                "ClinicSystem",
+                "MF",
+                "MfSys@123!"
+        );
+
+        // PMF
+        seedUser(
+                "istraživac@pmf.uns.ac.rs",
+                "Nikola",
+                "Ilić",
+                "PMF",
+                "PmfUser1@123!"
+        );
+
+        // FF
+        seedUser(
+                "profesor@ff.uns.ac.rs",
+                "Milica",
+                "Đorđević",
+                "FF",
+                "FfUser1@123!"
+        );
+
+        // DIF
+        seedUser(
+                "trener@dif.uns.ac.rs",
+                "Stefan",
+                "Nikolić",
+                "DIF",
+                "DifUser1@123!"
+        );
+
+        // TF
+        seedUser(
+                "inženjer@tf.uns.ac.rs",
+                "Ivan",
+                "Kovačević",
+                "TF",
+                "TfUser1@123!"
+        );
+    }
+
+    private void seedUser(String email,
+                          String firstName,
+                          String lastName,
+                          String organization,
+                          String rawPassword) {
+
+        if (userRepository.existsByEmail(email)) {
+            System.out.println("🟡 User already exists: " + email);
+            return;
         }
 
-        if (!userRepository.existsByEmail("user2@acme.rs")) {
-            User u2 = new User();
-            u2.setEmail("user2@acme.rs");
-            u2.setFirstName("Jelena");
-            u2.setLastName("Mihajlović");
-            u2.setOrganization("Acme");
-            u2.setEnabled(true);
-            u2.setRole(Role.ROLE_USER);
-            u2.setPassword(passwordEncoder.encode("User22345!"));
-            userRepository.save(u2);
-            System.out.println("🟢 User created: user2@acme.rs / User22345! (Acme)");
-        }
-        else {
-            System.out.println("🟢 User: user2@acme.rs / User22345! (Acme)");
-        }
+        User u = new User();
+        u.setEmail(email);
+        u.setFirstName(firstName);
+        u.setLastName(lastName);
+        u.setOrganization(organization);
+        u.setEnabled(true);
+        u.setRole(Role.ROLE_USER);
+        u.setPassword(passwordEncoder.encode(rawPassword));
+        userRepository.save(u);
 
-        if (!userRepository.existsByEmail("user3@globex.rs")) {
-            User u3 = new User();
-            u3.setEmail("user3@globex.rs");
-            u3.setFirstName("Stefan");
-            u3.setLastName("Nikolić");
-            u3.setOrganization("Globex");
-            u3.setEnabled(true);
-            u3.setRole(Role.ROLE_USER);
-            u3.setPassword(passwordEncoder.encode("User32345!"));
-            userRepository.save(u3);
-            System.out.println("🟢 User created: user3@globex.rs / User32345! (Globex)");
-        }
-        else {
-            System.out.println("🟢 User: user3@globex.rs / User32345! (Globex)");
-        }
+        System.out.printf("🟢 User created: %s / %s (%s)%n", email, rawPassword, organization);
     }
 }

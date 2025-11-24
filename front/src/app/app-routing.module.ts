@@ -3,7 +3,7 @@ import { RegisterComponent } from './components/auth/register/register.component
 import { ConfirmComponent } from './components/auth/confirm/confirm.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import {AdminDashboardComponent} from './components/dashboards/admin-dashboard/admin-dashboard.component';
-import {RoleGuard} from './guards/role.guard';
+import {RoleGuard} from './auth/role.guard';
 import {CaDashboardComponent} from './components/dashboards/ca-dashboard/ca-dashboard.component';
 import {UserDashboardComponent} from './components/dashboards/user-dashboard/user-dashboard.component';
 import {NgModule} from '@angular/core';

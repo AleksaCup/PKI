@@ -14,10 +14,8 @@ public class LoginResponseDTO {
     private String accessToken;
     private Instant accessTokenExpiresAt;
 
-    // Dugotrajan token (npr. 30 dana)
     private String refreshToken;
     private Instant refreshTokenExpiresAt;
 
-    // Osnovne info o korisniku i roli za UI
     private Map<String, Object> user;
 }

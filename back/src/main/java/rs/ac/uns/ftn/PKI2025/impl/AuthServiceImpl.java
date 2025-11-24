@@ -29,11 +29,6 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    /**
-     * Loguje korisnika.
-     * @param request LoginRequest sa email i password
-     * @return Poruka o uspehu
-     */
     @Transactional
     public LoginResponseDTO login(LoginRequestDTO request) {
         User user = userRepository.findByEmail(request.getEmail())
@@ -155,7 +150,6 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    /** Opozovi sve AKTIVNE refresh tokene korisnika. */
     @Transactional
     public int logoutAll(Long userId) {
         return refreshTokenRepository.revokeAllActiveByUserId(userId);

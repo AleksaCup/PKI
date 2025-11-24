@@ -1,19 +1,18 @@
 package rs.ac.uns.ftn.PKI2025.impl;
 
+import org.bouncycastle.asn1.x500.X500Name;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import rs.ac.uns.ftn.PKI2025.crypto.PemUtils;
 import rs.ac.uns.ftn.PKI2025.dto.ChildIssueRequestDTO;
 import rs.ac.uns.ftn.PKI2025.dto.RootIssueRequestDTO;
-import rs.ac.uns.ftn.PKI2025.entity.Certificate;
-import rs.ac.uns.ftn.PKI2025.entity.ChildIssueParams;
-import rs.ac.uns.ftn.PKI2025.entity.RootIssueParams;
+import rs.ac.uns.ftn.PKI2025.entity.*;
 import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 import rs.ac.uns.ftn.PKI2025.enums.RevocationReasonCode;
 import rs.ac.uns.ftn.PKI2025.enums.Role;
 import rs.ac.uns.ftn.PKI2025.repository.CertificateRepository;
 import rs.ac.uns.ftn.PKI2025.repository.UserRepository;
 import rs.ac.uns.ftn.PKI2025.service.*;
-import rs.ac.uns.ftn.PKI2025.entity.User;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,9 +45,6 @@ public class CertificateServiceImpl implements CertificateService {
         this.crlService = crlService;
     }
 
-    // ---------------------------------------------------------
-    //  Issue Root
-    // ---------------------------------------------------------
 
     @Override
     public Certificate issueRoot(RootIssueRequestDTO dto) {
@@ -69,12 +65,30 @@ public class CertificateServiceImpl implements CertificateService {
         );
 
         Certificate cert = generated.toEntity(paths);
+        cert.setType(CertificateType.ROOT);
+        // ---------- SUBJECT FIELDS ----------
+        cert.setSubjectCN(dto.getCn());
+        cert.setSubjectO(dto.getO());
+        cert.setSubjectOU(dto.getOu());
+        cert.setSubjectC(dto.getC());
+        cert.setSubjectE(dto.getE());
+
+        // ---------- ISSUER (ROOT JE SELF-SIGNED) ----------
+        cert.setIssuerSerialNumber(generated.serial());
+        cert.setIssuerCN(dto.getCn());
+
+        // ---------- VALIDITY ----------
+        cert.setValidFrom(dto.getValidFrom());
+        cert.setValidTo(dto.getValidTo());
+
+        // ---------- OWNER / ORGANIZATION ----------
+        cert.setOwnerId(dto.getOwnerId());
+        cert.setOrganization(dto.getOrganization());
+
+        // ---------- REVOCATION ----------
+        cert.setRevoked(false);
         return certRepo.save(cert);
     }
-
-    // ---------------------------------------------------------
-    //  Issue Intermediate / End-Entity
-    // ---------------------------------------------------------
 
     @Override
     public Certificate issueChild(ChildIssueRequestDTO dto) {
@@ -105,12 +119,90 @@ public class CertificateServiceImpl implements CertificateService {
         );
 
         Certificate cert = generated.toEntity(paths);
+        cert.setType(p.isCA ? CertificateType.INTERMEDIATE : CertificateType.END_ENTITY);
+
+        // ---------- SUBJECT (iz DTO/params p) ----------
+        cert.setSubjectCN(p.cn);
+        cert.setSubjectO(p.o);
+        cert.setSubjectOU(p.ou);
+        cert.setSubjectC(p.c);
+        cert.setSubjectE(p.e);
+
+        // ---------- ISSUER ----------
+        cert.setIssuerSerialNumber(issuer.getSerialNumber());
+        cert.setIssuerCN(issuer.getSubjectCN());
+
+        // ---------- VALIDITY ----------
+        cert.setValidFrom(p.validFrom);
+        cert.setValidTo(p.validTo);
+
+        // ---------- OWNER / ORG ----------
+        cert.setOwnerId(p.ownerId);
+        cert.setOrganization(p.organization);
+
+        // ---------- REVOCATION ----------
+        cert.setRevoked(false);
         return certRepo.save(cert);
     }
 
-    // ---------------------------------------------------------
-    //  Revocation
-    // ---------------------------------------------------------
+
+    @Override
+    public Certificate issueEndEntityFromCSR(CsrIssueParams p) {
+
+        User user = userRepo.findById(p.ownerId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        Certificate issuer = certRepo.findBySerialNumber(p.issuerSerialNumber)
+                .orElseThrow(() -> new IllegalArgumentException("Issuer not found"));
+
+        // --- Validate permissions ---
+        issuerValidator.validateUserIssuePermission(user, p, issuer);
+
+        // --- Validate issuer certificate validity ---
+        issuerValidator.validateIssuerCertificate(issuer, p.validFrom, p.validTo);
+
+        // --- Generate from CSR ---
+        var generated = generator.generateEndEntityFromCSR(p, issuer);
+
+        // --- Save cert and public key only ---
+        var paths = fileStorage.saveCertificateFiles(
+                p.storageDir,
+                generated.serial(),
+                generated.certificate(),
+                generated.keyPair(),
+                p.organization
+        );
+
+        // Extract subject fields from generated.certificate()
+        var cert = generated.certificate();
+        var subject = new X500Name(cert.getSubjectX500Principal().getName());
+
+        Certificate entity = new Certificate();
+        entity.setSerialNumber(generated.serial());
+
+        entity.setSubjectCN(PemUtils.getRdnValue(subject, "CN"));
+        entity.setSubjectO(PemUtils.getRdnValue(subject, "O"));
+        entity.setSubjectOU(PemUtils.getRdnValue(subject, "OU"));
+        entity.setSubjectC(PemUtils.getRdnValue(subject, "C"));
+        entity.setSubjectE(PemUtils.getRdnValue(subject, "EMAILADDRESS"));
+
+        entity.setIssuerSerialNumber(issuer.getSerialNumber());
+        entity.setIssuerCN(issuer.getSubjectCN());
+
+        entity.setValidFrom(p.validFrom);
+        entity.setValidTo(p.validTo);
+        entity.setType(CertificateType.END_ENTITY);
+
+        entity.setCertificatePath(paths.certPem());
+        entity.setPublicKeyPath(paths.publicKeyPem());
+        entity.setPrivateKeyPath(null);   // CSR nema privatni ključ
+
+        entity.setOwnerId(p.ownerId);
+        entity.setOrganization(p.organization);
+        entity.setRevoked(false);
+
+        return certRepo.save(entity);
+    }
 
     @Override
     public void revoke(String serial, String reason) {
@@ -147,11 +239,6 @@ public class CertificateServiceImpl implements CertificateService {
         }
     }
 
-
-    // ---------------------------------------------------------
-    //  Queries
-    // ---------------------------------------------------------
-
     @Override
     public Optional<Certificate> findBySerial(String serial) {
         return certRepo.findBySerialNumber(serial);
@@ -163,6 +250,12 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
     @Override
+    public Optional<Certificate> findById(Long id) {
+        return certRepo.findById(id);
+    }
+
+
+    @Override
     public List<Certificate> findByOwnerId(Long ownerId) {
         return certRepo.findAllByOwnerId(ownerId);
     }
@@ -172,9 +265,6 @@ public class CertificateServiceImpl implements CertificateService {
         return certRepo.findAllByOrganization(organization);
     }
 
-    // ---------------------------------------------------------
-    //  Issuer validation
-    // ---------------------------------------------------------
 
     @Override
     public boolean isIssuerValid(String issuerSerial, LocalDateTime notBefore, LocalDateTime notAfter) {
@@ -184,10 +274,6 @@ public class CertificateServiceImpl implements CertificateService {
         return issuerValidator.isIssuerValid(issuer, notBefore, notAfter);
     }
 
-
-    // ---------------------------------------------------------
-    //  Export
-    // ---------------------------------------------------------
 
     @Override
     public byte[] exportToPKCS12(Long certId, String password) {

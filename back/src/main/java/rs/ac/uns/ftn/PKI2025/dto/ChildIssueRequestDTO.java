@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class ChildIssueRequestDTO {
-    public String type;                 // "INTERMEDIATE" ili "END_ENTITY"
+    public String type;
     public String issuerSerialNumber;
 
     public String cn;
@@ -25,6 +25,6 @@ public class ChildIssueRequestDTO {
     public String storageDir;
     public Integer rsaKeySize;
 
-    public Boolean isCA;                // za INTERMEDIATE true; za EE false (možeš ostaviti null i postavićemo iz type)
-    public List<String> subjectAltNames; // za EE po potrebi
+    public Boolean isCA;                // za intermediate true za end entity false
+    public List<String> subjectAltNames; // za end entity po potrebi
 }

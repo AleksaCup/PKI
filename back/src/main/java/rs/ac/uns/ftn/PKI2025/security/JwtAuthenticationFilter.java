@@ -41,7 +41,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             Claims claims = jwtService.parseAccessClaims(token);
 
-            // ✅ prihvatamo samo ACCESS tokene (ne i refresh)
             String type = claims.get("type", String.class);
             if (!"access".equals(type)) {
                 filterChain.doFilter(request, response);
@@ -57,9 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(auth);
 
-        } catch (Exception ignored) {
-            // nevalidan/istekao token -> bez autentikacije pusti dalje
-        }
+        } catch (Exception ignored) {}
 
         filterChain.doFilter(request, response);
     }

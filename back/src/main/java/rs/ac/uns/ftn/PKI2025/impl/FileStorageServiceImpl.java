@@ -10,6 +10,8 @@ import rs.ac.uns.ftn.PKI2025.util.FilePaths;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.KeyStore;
 import java.security.PrivateKey;
@@ -37,13 +39,7 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
     @Override
-    public FilePaths saveCertificateFiles(
-            String baseDir,
-            String serial,
-            X509Certificate certificate,
-            KeyPair keyPair,
-            String organization
-    ) {
+    public FilePaths saveCertificateFiles(String baseDir, String serial, X509Certificate certificate, KeyPair keyPair, String organization) {
 
         ensureDirectoryExists(baseDir);
 
@@ -59,6 +55,27 @@ public class FileStorageServiceImpl implements FileStorageService {
 
         return new FilePaths(certPath, privPath, pubPath);
     }
+
+    @Override
+    public String saveCSR(String baseDir, String csrPem, String ownerEmail) {
+        try {
+            String csrDir = baseDir + File.separator + "csr";
+            ensureDirectoryExists(csrDir);
+
+            String safeEmail = ownerEmail.replace("@", "_").replace(".", "_");
+            String fileName = safeEmail + "-" + System.currentTimeMillis() + ".csr.pem";
+
+            String path = csrDir + File.separator + fileName;
+
+            Files.writeString(Path.of(path), csrPem);
+
+            return path;
+
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to save CSR file", e);
+        }
+    }
+
 
     @Override
     public X509Certificate loadCertificate(String path) throws Exception {
