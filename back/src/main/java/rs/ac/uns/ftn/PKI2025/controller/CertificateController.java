@@ -5,14 +5,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.PKI2025.dto.CertificateDTO;
-import rs.ac.uns.ftn.PKI2025.dto.ChildIssueRequest;
-import rs.ac.uns.ftn.PKI2025.dto.RootIssueRequest;
+import rs.ac.uns.ftn.PKI2025.dto.ChildIssueRequestDTO;
+import rs.ac.uns.ftn.PKI2025.dto.RootIssueRequestDTO;
 import rs.ac.uns.ftn.PKI2025.entity.Certificate;
-import rs.ac.uns.ftn.PKI2025.entity.CertificateType;
+import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 import rs.ac.uns.ftn.PKI2025.service.CertificateService;
-import rs.ac.uns.ftn.PKI2025.service.ChildIssueParams;
-import rs.ac.uns.ftn.PKI2025.service.RootIssueParams;
-import rs.ac.uns.ftn.PKI2025.service.*;
+import rs.ac.uns.ftn.PKI2025.entity.ChildIssueParams;
+import rs.ac.uns.ftn.PKI2025.entity.RootIssueParams;
 
 import java.util.List;
 
@@ -26,31 +25,18 @@ public class CertificateController {
         this.service = service;
     }
 
-    @PostMapping(value = "/root", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CertificateDTO> issueRoot(@RequestBody RootIssueRequest req) {
-        RootIssueParams p = new RootIssueParams();
-        p.cn = req.getCn(); p.o = req.getO(); p.ou = req.getOu(); p.c = req.getC(); p.e = req.getE();
-        p.validFrom = req.getValidFrom(); p.validTo = req.getValidTo();
-        p.organization = req.getOrganization(); p.ownerId = req.getOwnerId();
-        p.storageDir = req.getStorageDir(); if (req.getRsaKeySize()!=null) p.rsaKeySize = req.getRsaKeySize();
-        Certificate c = service.issueRoot(p);
-        return ResponseEntity.ok(CertificateDTO.fromEntity(c));
+    @PostMapping("/root")
+    public ResponseEntity<CertificateDTO> issueRoot(@RequestBody RootIssueRequestDTO req) {
+        return ResponseEntity.ok(
+                CertificateDTO.fromEntity(service.issueRoot(req))
+        );
     }
 
-    @PostMapping(value = "/issue", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CertificateDTO> issueChild(@RequestBody ChildIssueRequest req) {
-        ChildIssueParams p = new ChildIssueParams();
-        p.issuerSerialNumber = req.getIssuerSerialNumber();
-        p.cn = req.getCn(); p.o = req.getO(); p.ou = req.getOu(); p.c = req.getC(); p.e = req.getE();
-        p.validFrom = req.getValidFrom(); p.validTo = req.getValidTo();
-        p.organization = req.getOrganization(); p.ownerId = req.getOwnerId();
-        p.storageDir = req.getStorageDir(); if (req.getRsaKeySize()!=null) p.rsaKeySize = req.getRsaKeySize();
-        CertificateType type = CertificateType.valueOf(req.getType());
-        if (type == CertificateType.INTERMEDIATE) p.isCA = true; else { p.isCA = false; p.subjectAltNames = req.getSubjectAltNames(); }
-
-        Certificate c = (type == CertificateType.INTERMEDIATE) ? service.issueIntermediate(p)
-                : service.issueEndEntity(p);
-        return ResponseEntity.ok(CertificateDTO.fromEntity(c));
+    @PostMapping("/child")
+    public ResponseEntity<CertificateDTO> issueChild(@RequestBody ChildIssueRequestDTO req) {
+        return ResponseEntity.ok(
+                CertificateDTO.fromEntity(service.issueChild(req))
+        );
     }
 
     @GetMapping

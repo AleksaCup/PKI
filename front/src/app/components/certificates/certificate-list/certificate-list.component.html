@@ -10,9 +10,21 @@
     </div>
 
     <div class="actions">
-      <a routerLink="/certificates/issue/root" class="btn btn-primary">+ Root</a>
-      <a routerLink="/certificates/issue/intermediate" class="btn btn-primary">+ Intermediate</a>
-      <a routerLink="/certificates/issue/end-entity" class="btn btn-primary">+ End-Entity</a>
+      <!-- ROOT samo ADMIN -->
+      <a *ngIf="isAdmin"
+         routerLink="/certificates/issue/root"
+         class="btn btn-primary">+ Root</a>
+
+      <!-- INTERMEDIATE admin i CA -->
+      <a *ngIf="isAdmin || isCA"
+         routerLink="/certificates/issue/intermediate"
+         class="btn btn-primary">+ Intermediate</a>
+
+      <!-- END-ENTITY admin i CA -->
+      <a *ngIf="isAdmin || isCA"
+         routerLink="/certificates/issue/end-entity"
+         class="btn btn-primary">+ End-Entity</a>
+
       <button class="btn btn-ghost" (click)="refresh()">Refresh</button>
     </div>
   </header>
@@ -29,8 +41,12 @@
     <h3>No certificates yet</h3>
     <p class="muted">Issue a new certificate to get started.</p>
     <div class="empty__actions">
-      <a routerLink="/certificates/issue/root" class="btn btn-primary">Issue Root</a>
-      <a routerLink="/certificates/issue/end-entity" class="btn">Issue End-Entity</a>
+      <a *ngIf="isAdmin"
+         routerLink="/certificates/issue/root"
+         class="btn btn-primary">Issue Root</a>
+      <a *ngIf="isAdmin || isCA"
+         routerLink="/certificates/issue/end-entity"
+         class="btn">Issue End-Entity</a>
     </div>
   </div>
 
@@ -47,7 +63,9 @@
             <th>Valid From</th>
             <th>Valid To</th>
             <th>Status</th>
-            <th class="right">Actions</th>
+
+            <!-- actions kolona VIDLJIVA samo admin/CA -->
+            <th class="right" *ngIf="isAdmin || isCA">Actions</th>
           </tr>
         </thead>
 
@@ -70,13 +88,16 @@
               </ng-template>
             </td>
 
-            <td class="right">
+            <!-- ACTIONS -->
+            <td class="right" *ngIf="isAdmin || isCA">
               <div class="row">
+
                 <button class="btn btn-small"
                         (click)="download(c.id, 'p12')"
                         [disabled]="!canExport(c)">
                   Download P12
                 </button>
+
                 <button class="btn btn-small"
                         (click)="download(c.id, 'jks')"
                         [disabled]="!canExport(c)">
@@ -104,6 +125,7 @@
                 </ng-template>
               </div>
             </td>
+
           </tr>
         </tbody>
       </table>

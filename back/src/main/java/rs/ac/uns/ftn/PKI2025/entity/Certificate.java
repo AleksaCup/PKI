@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
+import rs.ac.uns.ftn.PKI2025.enums.RevocationReasonCode;
+
 import java.time.LocalDateTime;
 
 @Entity

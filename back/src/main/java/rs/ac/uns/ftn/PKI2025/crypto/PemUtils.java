@@ -6,8 +6,11 @@ import org.bouncycastle.openssl.PEMKeyPair;
 import org.bouncycastle.openssl.PEMParser;
 import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
 
 import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -16,6 +19,14 @@ import java.security.cert.X509Certificate;
 public final class PemUtils {
 
     private PemUtils() {}
+
+    public static void writePem(Object obj, String filePath) {
+        try (JcaPEMWriter w = new JcaPEMWriter(new FileWriter(filePath))) {
+            w.writeObject(obj);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to write PEM: " + filePath, e);
+        }
+    }
 
     public static X509Certificate readX509(String pemPath) {
         try (PEMParser p = new PEMParser(new FileReader(pemPath))) {

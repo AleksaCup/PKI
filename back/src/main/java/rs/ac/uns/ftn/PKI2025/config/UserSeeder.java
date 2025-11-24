@@ -4,7 +4,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import rs.ac.uns.ftn.PKI2025.entity.Role;
+import rs.ac.uns.ftn.PKI2025.enums.Role;
 import rs.ac.uns.ftn.PKI2025.entity.User;
 import rs.ac.uns.ftn.PKI2025.repository.UserRepository;
 
@@ -25,6 +25,7 @@ public class UserSeeder {
     private void seedAdmin() {
         if (userRepository.existsByEmail("admin@pki.local")) {
             System.out.println("✅ Admin user already exists, skipping seeding.");
+            System.out.println("🟢 admin@pki.local / Admin@12345!");
             return;
         }
 
@@ -54,6 +55,9 @@ public class UserSeeder {
             userRepository.save(ana);
             System.out.println("🟢 CA user created: ana@myorg.rs / Ana12345! (MyOrg)");
         }
+        else {
+            System.out.println("🟢 CA user: ana@myorg.rs / Ana12345! (MyOrg)");
+        }
 
         if (!userRepository.existsByEmail("bob@acme.rs")) {
             User bob = new User();
@@ -67,6 +71,9 @@ public class UserSeeder {
             userRepository.save(bob);
             System.out.println("🟢 CA user created: bob@acme.rs / Bob12345! (Acme)");
         }
+        else {
+            System.out.println("🟢 CA user: bob@acme.rs / Bob12345! (Acme)");
+        }
 
         if (!userRepository.existsByEmail("mila@myorg.rs")) {
             User mila = new User();
@@ -79,6 +86,9 @@ public class UserSeeder {
             mila.setPassword(passwordEncoder.encode("Mila12345!"));
             userRepository.save(mila);
             System.out.println("🟢 CA user created: mila@myorg.rs / Mila12345! (MyOrg)");
+        }
+        else {
+            System.out.println("🟢 CA user: mila@myorg.rs / Mila12345! (MyOrg)");
         }
     }
 
@@ -95,6 +105,9 @@ public class UserSeeder {
             userRepository.save(u1);
             System.out.println("🟢 User created: user1@myorg.rs / User12345! (MyOrg)");
         }
+        else {
+            System.out.println("🟢 User: user1@myorg.rs / User12345! (MyOrg)");
+        }
 
         if (!userRepository.existsByEmail("user2@acme.rs")) {
             User u2 = new User();
@@ -108,6 +121,9 @@ public class UserSeeder {
             userRepository.save(u2);
             System.out.println("🟢 User created: user2@acme.rs / User22345! (Acme)");
         }
+        else {
+            System.out.println("🟢 User: user2@acme.rs / User22345! (Acme)");
+        }
 
         if (!userRepository.existsByEmail("user3@globex.rs")) {
             User u3 = new User();
@@ -120,6 +136,9 @@ public class UserSeeder {
             u3.setPassword(passwordEncoder.encode("User32345!"));
             userRepository.save(u3);
             System.out.println("🟢 User created: user3@globex.rs / User32345! (Globex)");
+        }
+        else {
+            System.out.println("🟢 User: user3@globex.rs / User32345! (Globex)");
         }
     }
 }

@@ -56,7 +56,9 @@
   cursor: pointer;
   transition: background .15s ease, border-color .15s ease, transform .05s ease;
 }
-.btn:hover { background: #f9fafb; }
+.btn:not(.btn-primary):not(.btn-danger):hover {
+  background: #f9fafb;
+}
 .btn:active { transform: translateY(1px); }
 .btn:disabled {
   opacity: .55;
@@ -67,7 +69,11 @@
   color: #fff;
   border-color: transparent;
 }
-.btn-primary:hover { filter: brightness(1.05); }
+.btn-primary:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  filter: brightness(1.07);
+}
 .btn-ghost {
   background: #f3f4f6;
   border-color: #e5e7eb;
@@ -76,6 +82,7 @@
   background: #ef4444;
   border-color: #ef4444;
   color: #fff;
+  filter: brightness(1.07);
 }
 .btn-small { padding: 8px 10px; font-size: 13px; border-radius: 8px; }
 
