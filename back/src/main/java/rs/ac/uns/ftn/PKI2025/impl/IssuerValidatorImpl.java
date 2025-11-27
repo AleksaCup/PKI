@@ -5,6 +5,7 @@ import rs.ac.uns.ftn.PKI2025.entity.Certificate;
 import rs.ac.uns.ftn.PKI2025.entity.ChildIssueParams;
 import rs.ac.uns.ftn.PKI2025.entity.CsrIssueParams;
 import rs.ac.uns.ftn.PKI2025.entity.User;
+import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 import rs.ac.uns.ftn.PKI2025.enums.Role;
 import rs.ac.uns.ftn.PKI2025.service.IssuerValidator;
 
@@ -16,6 +17,10 @@ public class IssuerValidatorImpl implements IssuerValidator {
     //dozvole za izdavanje (ChildIssueParams)
     @Override
     public void validateUserIssuePermission(User user, ChildIssueParams p, Certificate issuer) {
+
+        if (issuer.getType() == CertificateType.END_ENTITY) {
+            throw new SecurityException("Only CA certificates can issue new certificates.");
+        }
 
         // ADMIN može sve – nema restrikcija
         if (user.getRole() == Role.ROLE_ADMIN) {
@@ -40,14 +45,29 @@ public class IssuerValidatorImpl implements IssuerValidator {
     @Override
     public void validateUserIssuePermission(User user, CsrIssueParams p, Certificate issuer) {
 
+        if (issuer.getType() == CertificateType.END_ENTITY) {
+            throw new SecurityException("Issuer must be a CA certificate.");
+        }
+
         // ADMIN sme sve
         if (user.getRole() == Role.ROLE_ADMIN) {
             return;
         }
 
-        // USER ne sme da izdaje (on samo podnosi CSR)
+        // USER sme da podnese CSR za CA u okviru svoje organizacije
         if (user.getRole() == Role.ROLE_USER) {
-            throw new SecurityException("User is not allowed to issue certificates from CSR.");
+            String userOrg   = user.getOrganization();
+            String issuerOrg = issuer.getOrganization();
+
+            if (userOrg == null || issuerOrg == null || !userOrg.equals(issuerOrg)) {
+                throw new SecurityException("User must use a CA from their own organization.");
+            }
+
+            if (p.organization != null && !p.organization.equals(userOrg)) {
+                throw new SecurityException("User cannot request a certificate for another organization.");
+            }
+
+            return;
         }
 
         // CA

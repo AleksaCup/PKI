@@ -145,7 +145,6 @@ public class CertificateServiceImpl implements CertificateService {
         return certRepo.save(cert);
     }
 
-
     @Override
     public Certificate issueEndEntityFromCSR(CsrIssueParams p) {
 
@@ -154,6 +153,15 @@ public class CertificateServiceImpl implements CertificateService {
 
         Certificate issuer = certRepo.findBySerialNumber(p.issuerSerialNumber)
                 .orElseThrow(() -> new IllegalArgumentException("Issuer not found"));
+
+
+        if (p.organization == null || p.organization.isBlank()) {
+            p.organization = user.getOrganization();
+        }
+
+        if (issuer.getType() == CertificateType.END_ENTITY) {
+            throw new IllegalArgumentException("Issuer must be a CA certificate.");
+        }
 
         // --- Validate permissions ---
         issuerValidator.validateUserIssuePermission(user, p, issuer);
@@ -265,6 +273,29 @@ public class CertificateServiceImpl implements CertificateService {
         return certRepo.findAllByOrganization(organization);
     }
 
+    @Override
+    public List<Certificate> findAvailableIssuersForUser(Long userId) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        List<Certificate> base = certRepo.findAll().stream()
+                .filter(c -> c.getType() != CertificateType.END_ENTITY)
+                .filter(c -> !c.isRevoked())
+                .toList();
+
+        if (user.getRole() == Role.ROLE_ADMIN) {
+            return base;
+        }
+
+        String org = user.getOrganization();
+        if (org == null || org.isBlank()) {
+            return List.of();
+        }
+
+        return base.stream()
+                .filter(c -> org.equals(c.getOrganization()))
+                .toList();
+    }
 
     @Override
     public boolean isIssuerValid(String issuerSerial, LocalDateTime notBefore, LocalDateTime notAfter) {
@@ -273,7 +304,6 @@ public class CertificateServiceImpl implements CertificateService {
 
         return issuerValidator.isIssuerValid(issuer, notBefore, notAfter);
     }
-
 
     @Override
     public byte[] exportToPKCS12(Long certId, String password) {
