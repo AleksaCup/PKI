@@ -22,6 +22,8 @@ public interface CertificateService {
 
     void revoke(String serialNumber, String reason);
 
+    List<Certificate> findAvailableIssuersForUser(Long userId);
+
     boolean isIssuerValid(String issuerSerial, LocalDateTime notBefore, LocalDateTime notAfter);
 
     Certificate issueEndEntityFromCSR(CsrIssueParams p);

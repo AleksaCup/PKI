@@ -62,6 +62,21 @@ public class CertificateController {
         return ResponseEntity.ok(CertificateDTO.fromEntity(issued));
     }
 
+    // pronalazi issuer-a za user-a
+    @GetMapping("/issuers")
+    public ResponseEntity<List<CertificateDTO>> listIssuers(Authentication auth) {
+        Long userId = SecurityUtils.extractUserId(auth);
+        if (userId == null) {
+            throw new SecurityException("User not authenticated.");
+        }
+
+        var out = service.findAvailableIssuersForUser(userId).stream()
+                .map(CertificateDTO::fromEntity)
+                .toList();
+
+        return ResponseEntity.ok(out);
+    }
+
     @GetMapping
     public ResponseEntity<List<CertificateDTO>> list(Authentication auth) {
         boolean isAdmin = SecurityUtils.isAdmin(auth);
