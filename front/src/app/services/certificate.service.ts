@@ -27,6 +27,10 @@ export class CertificateService {
     return this.http.post<CertificateDTO>(`${this.base}/child`, req);
   }
 
+  listIssuers(): Observable<CertificateDTO[]> {
+    return this.http.get<CertificateDTO[]>(`${this.base}/issuers`);
+  }
+
   /** Povlačenje (revocation) sertifikata */
   revoke(serial: string, reason?: string): Observable<void> {
     const params = reason ? { reason } : undefined;

@@ -30,8 +30,7 @@ export const routes: Routes = [
   { path: 'certificates/issue/root', component: IssueRootComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_ADMIN'] } },
   { path: 'certificates/issue/intermediate', component: IssueChildComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN'], kind: 'INTERMEDIATE' } },
   { path: 'certificates/issue/end-entity', component: IssueChildComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN'], kind: 'END_ENTITY' } },
-  { path: 'csr/upload', component: UploadCsrComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN'] } },
-
+  { path: 'csr/upload', component: UploadCsrComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN','ROLE_USER'] } },
   { path: '**', redirectTo: '', pathMatch: 'full' }
 
 ];

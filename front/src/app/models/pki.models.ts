@@ -8,6 +8,7 @@ export interface CertificateDTO {
   issuerCN: string;
   validFrom: string; // ISO
   validTo: string;   // ISO
+  organization?: string;
   revoked: boolean;
 }
 
