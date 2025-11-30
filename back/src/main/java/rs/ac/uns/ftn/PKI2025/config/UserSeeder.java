@@ -152,7 +152,7 @@ public class UserSeeder {
 
         // PMF
         seedUser(
-                "istraživac@pmf.uns.ac.rs",
+                "istrazivac@pmf.uns.ac.rs",
                 "Nikola",
                 "Ilić",
                 "PMF",
@@ -179,7 +179,7 @@ public class UserSeeder {
 
         // TF
         seedUser(
-                "inženjer@tf.uns.ac.rs",
+                "inzenjer@tf.uns.ac.rs",
                 "Ivan",
                 "Kovačević",
                 "TF",
