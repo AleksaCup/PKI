@@ -79,21 +79,34 @@ public class CertificateController {
 
     @GetMapping
     public ResponseEntity<List<CertificateDTO>> list(Authentication auth) {
-        boolean isAdmin = SecurityUtils.isAdmin(auth);
-
-        if (isAdmin) {
-            var out = service.findAll().stream().map(CertificateDTO::fromEntity).toList();
-            return ResponseEntity.ok(out);
-        }
 
         Long userId = SecurityUtils.extractUserId(auth);
 
-        var out = service.findByOwnerId(userId).stream()
+        // 1) ADMIN → vidi sve
+        if (SecurityUtils.isAdmin(auth)) {
+            var all = service.findAll().stream()
+                    .map(CertificateDTO::fromEntity)
+                    .toList();
+            return ResponseEntity.ok(all);
+        }
+
+        // 2) CA → vidi samo sertifikate iz svog lanca
+        if (SecurityUtils.isCa(auth)) {
+            var visible = service.findCertificatesVisibleToCA(userId).stream()
+                    .map(CertificateDTO::fromEntity)
+                    .toList();
+            return ResponseEntity.ok(visible);
+        }
+
+        // 3) USER → vidi samo svoje sertifikate
+        var mine = service.findByOwnerId(userId).stream()
                 .map(CertificateDTO::fromEntity)
                 .toList();
 
-        return ResponseEntity.ok(out);
+        return ResponseEntity.ok(mine);
     }
+
+
 
     //svi sertifikati logovanog korisnika
     @GetMapping("/my")

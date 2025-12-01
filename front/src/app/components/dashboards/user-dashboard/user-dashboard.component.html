@@ -21,21 +21,25 @@
       </div>
 
       <div class="grid-actions">
-        <!-- My certificates -->
-        <a class="action" routerLink="/certificates">
-          <div class="icon">🗂️</div>
-          <div class="title">My Certificates</div>
-          <div class="desc">View all certificates issued for your account and download P12/JKS.</div>
+        <a class="action" routerLink="/certificates/issue/end-entity">
+          <div class="icon">📄</div>
+          <div class="title">Issue End-Entity</div>
+          <div class="desc">Server / client TLS certificate.</div>
         </a>
 
-        <!-- Submit CSR -->
         <a class="action" routerLink="/csr/upload">
           <div class="icon">📤</div>
           <div class="title">Submit CSR</div>
           <div class="desc">Upload a Certificate Signing Request to get a new certificate issued.</div>
         </a>
 
-        <!-- Revocation / CRL -->
+        <a class="action" routerLink="/certificates">
+          <div class="icon">🗂️</div>
+          <div class="title">My Certificates</div>
+          <div class="desc">View all certificates issued for your account and download P12/JKS.</div>
+        </a>
+
+
         <a class="action" routerLink="/crl">
           <div class="icon">🧾</div>
           <div class="title">Revocation Status</div>

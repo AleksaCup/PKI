@@ -1,0 +1,67 @@
+<div class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Create Certificate Template</h2>
+        <p class="hint">Define default extensions, regex rules and TTL for certificates issued by this CA.</p>
+      </div>
+
+      <!-- <button class="btn ghost" routerLink="/templates">Back</button> -->
+    </div>
+
+    <form class="grid" [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- NAME -->
+      <label class="label-col span-2">Template Name
+        <input class="input" formControlName="name" />
+      </label>
+
+      <!-- ISSUER -->
+      <label class="label-col span-2">CA Issuer
+        <select class="input" formControlName="issuerSerialNumber">
+          <option value="">— select issuer —</option>
+          <option *ngFor="let c of issuers" [value]="c.serialNumber">
+            {{ c.subjectCN }} ({{ c.type }}) — {{ c.serialNumber }}
+          </option>
+        </select>
+      </label>
+
+      <!-- CN REGEX -->
+      <label class="label-col span-2">CN Regex
+        <input class="input" formControlName="cnRegex" placeholder="e.g. .*\.ftn\.rs" />
+        <small class="muted">Used to validate CN during certificate issuance</small>
+      </label>
+
+      <!-- SAN REGEX -->
+      <label class="label-col span-2">SAN Regex
+        <input class="input" formControlName="sanRegex" placeholder="e.g. (api|www)\.ftn\.rs" />
+        <small class="muted">Optional — regex for SAN entries</small>
+      </label>
+
+      <!-- TTL -->
+      <label class="label-col">TTL (days)
+        <input class="input" type="number" formControlName="ttlDays" min="1" />
+      </label>
+
+      <!-- KEY USAGE -->
+      <label class="label-col">Key Usage (comma-separated)
+        <input class="input" formControlName="keyUsage" placeholder="digitalSignature,keyCertSign" />
+      </label>
+
+      <!-- EXTENDED KEY USAGE -->
+      <label class="label-col span-2">Extended Key Usage (comma-separated)
+        <input class="input" formControlName="extendedKeyUsage" placeholder="serverAuth,clientAuth" />
+      </label>
+
+      <!-- ACTIONS -->
+      <div class="actions span-2">
+        <button class="btn"
+                type="submit"
+                [disabled]="submitting || form.invalid">
+          Create Template
+        </button>
+      </div>
+
+    </form>
+  </section>
+</div>

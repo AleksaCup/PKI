@@ -1,15 +1,13 @@
 package rs.ac.uns.ftn.PKI2025.impl;
 
 import org.springframework.stereotype.Service;
-import rs.ac.uns.ftn.PKI2025.entity.Certificate;
-import rs.ac.uns.ftn.PKI2025.entity.ChildIssueParams;
-import rs.ac.uns.ftn.PKI2025.entity.CsrIssueParams;
-import rs.ac.uns.ftn.PKI2025.entity.User;
+import rs.ac.uns.ftn.PKI2025.entity.*;
 import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 import rs.ac.uns.ftn.PKI2025.enums.Role;
 import rs.ac.uns.ftn.PKI2025.service.IssuerValidator;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 @Service
 public class IssuerValidatorImpl implements IssuerValidator {
@@ -101,6 +99,38 @@ public class IssuerValidatorImpl implements IssuerValidator {
     ) {
         if (!isIssuerValid(issuer, notBefore, notAfter)) {
             throw new IllegalStateException("Issuer invalid for requested validity interval.");
+        }
+    }
+
+    public void validateTemplate(CertificateTemplate tpl, ChildIssueParams p) {
+        // 1) CN mora da odgovara regex-u
+        if (tpl.getCnRegex() != null && !p.cn.matches(tpl.getCnRegex())) {
+            throw new IllegalArgumentException(
+                    "CN '" + p.cn + "' does not match template regex: " + tpl.getCnRegex()
+            );
+        }
+
+        // 2) SAN mora da odgovara regex-u
+        if (tpl.getSanRegex() != null && p.subjectAltNames != null) {
+            for (String san : p.subjectAltNames) {
+                if (!san.matches(tpl.getSanRegex())) {
+                    throw new IllegalArgumentException(
+                            "SAN '" + san + "' does not match template regex: " + tpl.getSanRegex()
+                    );
+                }
+            }
+        }
+
+        // 3) TTL ne sme biti veći od template max
+        long requestedDays = ChronoUnit.DAYS.between(
+                p.validFrom, p.validTo
+        );
+
+        if (requestedDays > tpl.getTtlDays()) {
+            throw new IllegalArgumentException(
+                    "Requested TTL (" + requestedDays + " days) exceeds template maximum: "
+                            + tpl.getTtlDays() + " days"
+            );
         }
     }
 

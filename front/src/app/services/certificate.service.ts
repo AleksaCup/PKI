@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CertificateDTO, RootIssueRequest, ChildIssueRequest, CsrIssueRequest } from '../models/pki.models';
+import { CertificateDTO } from '../dto/certificate.dto';
+import { RootIssueRequest } from '../models/root-issue-request';
+import { ChildIssueRequest } from '../models/child-issue-request';
+import { CsrIssueRequest } from '../models/csr-issue-request';
+
 
 @Injectable({ providedIn: 'root' })
 export class CertificateService {
@@ -27,7 +31,7 @@ export class CertificateService {
     return this.http.post<CertificateDTO>(`${this.base}/child`, req);
   }
 
-  listIssuers(): Observable<CertificateDTO[]> {
+  listIssuersForUser(): Observable<CertificateDTO[]> {
     return this.http.get<CertificateDTO[]>(`${this.base}/issuers`);
   }
 

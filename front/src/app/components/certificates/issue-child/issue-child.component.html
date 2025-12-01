@@ -23,13 +23,24 @@
 
       <!-- ISSUER -->
       <label class="label-col span-2">Issuer
-        <select class="input" formControlName="issuerSerialNumber" required>
+        <select class="input" formControlName="issuerSerialNumber" (change)="onIssuerChange()" required>
           <option value="">— select issuer —</option>
           <option *ngFor="let i of issuers" [value]="i.serialNumber">
             {{ i.subjectCN }} ({{ i.type }}) — {{ i.serialNumber }}
           </option>
         </select>
       </label>
+
+      <label class="label-col span-2" *ngIf="templates.length > 0">
+        Apply Template
+        <select class="input" (change)="applyTemplate($event)">
+          <option value="">— no template —</option>
+          <option *ngFor="let t of templates" [value]="t.id">
+            {{ t.name }}
+          </option>
+        </select>
+      </label>
+
 
       <!-- CN / O / OU / C / E -->
       <label class="label-col">Common Name (CN)

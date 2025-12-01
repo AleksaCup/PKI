@@ -2,7 +2,7 @@ import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CertificateDTO } from '../../models/pki.models';
+import { CertificateDTO } from '../../dto/certificate.dto';
 import { CertificateService } from '../../services/certificate.service';
 
 @Component({
@@ -66,7 +66,7 @@ export class UploadCsrComponent {
   }
 
   private loadIssuers() {
-    this.api.listIssuers().subscribe(list => {
+    this.api.listIssuersForUser().subscribe(list => {
       const sorted = [...list].sort((a, b) => {
         const rank = (t: string) => (t === 'ROOT' ? 0 : 1);
         return rank(a.type) - rank(b.type) || a.subjectCN.localeCompare(b.subjectCN);

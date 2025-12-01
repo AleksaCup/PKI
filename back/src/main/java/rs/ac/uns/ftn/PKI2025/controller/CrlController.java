@@ -20,7 +20,7 @@ public class CrlController {
     }
 
     @PostMapping("/{issuerSerial}/regenerate")
-    public ResponseEntity<Void> regenerate(@PathVariable String issuerSerial) {
+    public ResponseEntity<Void> generate(@PathVariable String issuerSerial) {
         crlService.generateAndStoreCRL(issuerSerial);
         return ResponseEntity.ok().build();
     }

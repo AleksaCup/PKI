@@ -12,6 +12,7 @@ import {RoleGuard} from './auth/role.guard';
 import {CaDashboardComponent} from './components/dashboards/ca-dashboard/ca-dashboard.component';
 import {UserDashboardComponent} from './components/dashboards/user-dashboard/user-dashboard.component';
 import { UploadCsrComponent } from './components/upload-csr/upload-csr.component';
+import { TemplateCreateComponent } from './components/template-create/template-create.component';
 
 export const routes: Routes = [
   { path: '', component: LoginComponent },
@@ -31,6 +32,7 @@ export const routes: Routes = [
   { path: 'certificates/issue/intermediate', component: IssueChildComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN'], kind: 'INTERMEDIATE' } },
   { path: 'certificates/issue/end-entity', component: IssueChildComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN'], kind: 'END_ENTITY' } },
   { path: 'csr/upload', component: UploadCsrComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN','ROLE_USER'] } },
+  { path: 'templates/create', component: TemplateCreateComponent, canActivate: [RoleGuard], data: { roles: ['ROLE_CA','ROLE_ADMIN'] } },
   { path: '**', redirectTo: '', pathMatch: 'full' }
 
 ];

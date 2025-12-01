@@ -24,6 +24,8 @@ public interface CertificateService {
 
     List<Certificate> findAvailableIssuersForUser(Long userId);
 
+    List<Certificate> findCertificatesVisibleToCA(Long userId);
+
     boolean isIssuerValid(String issuerSerial, LocalDateTime notBefore, LocalDateTime notAfter);
 
     Certificate issueEndEntityFromCSR(CsrIssueParams p);

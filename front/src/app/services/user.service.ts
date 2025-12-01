@@ -7,16 +7,16 @@ import { UserDTO } from '../dto/user.dto';
 @Injectable({ providedIn: 'root' })
 export class UserService {
 
-  private readonly API = `${environment.apiUrl}/admin`;
+  private readonly API = `${environment.apiUrl}/users`;
 
   constructor(private http: HttpClient) {}
 
   getAllUsers(): Observable<UserDTO[]> {
-    return this.http.get<UserDTO[]>(`${this.API}/users`);
+    return this.http.get<UserDTO[]>(`${this.API}`);
   }
 
   getUsersByOrganization(org: string): Observable<UserDTO[]> {
-    return this.http.get<UserDTO[]>(`${this.API}/users/organization/${org}`);
+    return this.http.get<UserDTO[]>(`${this.API}/organization/${org}`);
   }
 }
 

@@ -91,7 +91,7 @@ public class UserSeeder {
                         String rawPassword) {
 
         if (userRepository.existsByEmail(email)) {
-            System.out.println("🟡 CA user already exists: " + email);
+            System.out.println("🟡 CA user already exists: " + email + " | " + rawPassword);
             return;
         }
 
@@ -194,7 +194,7 @@ public class UserSeeder {
                           String rawPassword) {
 
         if (userRepository.existsByEmail(email)) {
-            System.out.println("🟡 User already exists: " + email);
+            System.out.println("🟡 User already exists: " + email  + " | " + rawPassword);
             return;
         }
 
