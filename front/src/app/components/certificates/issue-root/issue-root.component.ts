@@ -3,7 +3,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CertificateService } from '../../../services/certificate.service';
-import { CertificateDTO } from '../../../models/pki.models';
+import { CertificateDTO } from '../../../dto/certificate.dto';
 
 @Component({
   selector: 'app-issue-root',

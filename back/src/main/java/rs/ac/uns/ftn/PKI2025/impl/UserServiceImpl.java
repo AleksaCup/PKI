@@ -158,4 +158,12 @@ public class UserServiceImpl implements UserService {
         logger.info("User {} successfully verified", user.getEmail());
         return "User successfully verified!";
     }
+
+    @Override
+    public String findOrganizationByUserId(Long id) {
+        return userRepository.findById(id)
+                .map(User::getOrganization)
+                .orElse(null);
+    }
+
 }

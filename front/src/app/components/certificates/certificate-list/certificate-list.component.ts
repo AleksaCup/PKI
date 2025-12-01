@@ -1,5 +1,5 @@
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
-import { CertificateDTO } from '../../../models/pki.models';
+import { CertificateDTO } from '../../../dto/certificate.dto';
 import { CertificateService } from '../../../services/certificate.service';
 import { CommonModule, DatePipe, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -56,19 +56,6 @@ export class CertificateListComponent {
     return t ? t.toLowerCase() : null;
   }
 
-  private getOrgFromCert(c: CertificateDTO): string | null {
-    if ((c as any).organization) return String((c as any).organization);
-    if ((c as any).subjectO && typeof (c as any).subjectO === 'string')
-      return (c as any).subjectO as string;
-
-    const dn: string | undefined = (c as any).subjectDN || (c as any).subject;
-    if (dn) {
-      const m = /(?:^|,\s*)O=([^,]+)/.exec(dn);
-      if (m && m[1]) return m[1].trim();
-    }
-    return null;
-  }
-
   private readUserFromLocalStorage(): { id: number | null; role: string | null; org: string | null } {
     if (!isPlatformBrowser(this.platformId)) {
       return { id: null, role: null, org: null };
@@ -86,32 +73,18 @@ export class CertificateListComponent {
     }
   }
 
-  // -------------------------------------------------------
-  // Data loading
-  // -------------------------------------------------------
+
   refresh() {
-    this.loading = true;
+  this.loading = true;
 
-    const { id, role, org } = this.readUserFromLocalStorage();
-    const isAdmin = id === 1 || role === 'ROLE_ADMIN';
-    const isCA = role === 'ROLE_CA';
-
-    const targetOrgNorm = this.normalizeOrg(org);
-
-    this.api.list(isAdmin).subscribe({
-      next: (res) => {
-        let list = res;
-
-        if (!isAdmin && isCA && targetOrgNorm) {
-          list = res.filter(c => this.normalizeOrg(this.getOrgFromCert(c)) === targetOrgNorm);
-        }
-
-        this.items = list;
-        this.loading = false;
-      },
-      error: _ => { this.loading = false; }
-    });
-  }
+  this.api.list().subscribe({
+    next: (res) => {
+      this.items = res;  // BEZ FILTERA — backend radi posao
+      this.loading = false;
+    },
+    error: _ => { this.loading = false; }
+  });
+}
 
   // -------------------------------------------------------
   // Actions

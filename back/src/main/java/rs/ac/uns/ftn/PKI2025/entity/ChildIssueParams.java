@@ -26,6 +26,8 @@ public class ChildIssueParams {
     public boolean isCA; // true za INTERMEDIATE, false za EE
     public List<String> subjectAltNames; // za EE po potrebi
 
+    public Long templateId;
+
     public static ChildIssueParams fromDto(ChildIssueRequestDTO dto) {
         ChildIssueParams p = new ChildIssueParams();
         p.issuerSerialNumber = dto.getIssuerSerialNumber();
@@ -42,6 +44,7 @@ public class ChildIssueParams {
         p.rsaKeySize = dto.getRsaKeySize() != null ? dto.getRsaKeySize() : 3072;
         p.isCA = CertificateType.valueOf(dto.getType()) == CertificateType.INTERMEDIATE;
         p.subjectAltNames = dto.getSubjectAltNames();
+        p.templateId = dto.getTemplateId();
         return p;
     }
 

@@ -18,5 +18,6 @@ public interface UserService {
     Optional<User> findUserById(Long id);
     List<User> findAllUsers();
     List<User> findUsersByOrganization(String org);
+    String findOrganizationByUserId(Long id);
 
 }

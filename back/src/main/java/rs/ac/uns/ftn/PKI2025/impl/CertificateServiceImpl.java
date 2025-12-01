@@ -11,6 +11,7 @@ import rs.ac.uns.ftn.PKI2025.enums.CertificateType;
 import rs.ac.uns.ftn.PKI2025.enums.RevocationReasonCode;
 import rs.ac.uns.ftn.PKI2025.enums.Role;
 import rs.ac.uns.ftn.PKI2025.repository.CertificateRepository;
+import rs.ac.uns.ftn.PKI2025.repository.CertificateTemplateRepository;
 import rs.ac.uns.ftn.PKI2025.repository.UserRepository;
 import rs.ac.uns.ftn.PKI2025.service.*;
 
@@ -24,6 +25,7 @@ public class CertificateServiceImpl implements CertificateService {
 
     private final CertificateRepository certRepo;
     private final UserRepository userRepo;
+    private final CertificateTemplateRepository certTemplateRepo;
     private final CertificateGenerator generator;
     private final FileStorageService fileStorage;
     private final IssuerValidator issuerValidator;
@@ -32,6 +34,7 @@ public class CertificateServiceImpl implements CertificateService {
     public CertificateServiceImpl(
             CertificateRepository certRepo,
             UserRepository userRepo,
+            CertificateTemplateRepository certTemplateRepo,
             CertificateGenerator generator,
             FileStorageService fileStorage,
             IssuerValidator issuerValidator,
@@ -39,6 +42,7 @@ public class CertificateServiceImpl implements CertificateService {
     ) {
         this.certRepo = certRepo;
         this.userRepo = userRepo;
+        this.certTemplateRepo = certTemplateRepo;
         this.generator = generator;
         this.fileStorage = fileStorage;
         this.issuerValidator = issuerValidator;
@@ -97,6 +101,13 @@ public class CertificateServiceImpl implements CertificateService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         ChildIssueParams p = ChildIssueParams.fromDto(dto);
+
+        if (p.templateId != null) {
+            CertificateTemplate tpl = certTemplateRepo.findById(p.templateId)
+                    .orElseThrow(() -> new IllegalArgumentException("Template not found: " + p.templateId));
+
+            issuerValidator.validateTemplate(tpl, p);
+        }
 
         // --- issuer must exist ---
         Certificate issuer = certRepo.findBySerialNumber(p.issuerSerialNumber)
@@ -296,6 +307,42 @@ public class CertificateServiceImpl implements CertificateService {
                 .filter(c -> org.equals(c.getOrganization()))
                 .toList();
     }
+
+    @Override
+    public List<Certificate> findCertificatesVisibleToCA(Long userId) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        String org = user.getOrganization();
+        if (org == null || org.isBlank())
+            return List.of();
+
+        // 1) Svi CA sertifikati organizacije
+        List<Certificate> caCerts = certRepo.findAll().stream()
+                .filter(c -> (c.getType() == CertificateType.ROOT || c.getType() == CertificateType.INTERMEDIATE))
+                .filter(c -> org.equals(c.getOrganization()))
+                .filter(c -> !c.isRevoked())
+                .toList();
+
+        // Izvuci njihove serijske brojeve
+        var caSerials = caCerts.stream()
+                .map(Certificate::getSerialNumber)
+                .toList();
+
+        // 2) END-ENTITY koji pripadaju ovom lancu
+        List<Certificate> eeCerts = certRepo.findAll().stream()
+                .filter(c -> c.getType() == CertificateType.END_ENTITY)
+                .filter(c -> !c.isRevoked())
+                .filter(c -> caSerials.contains(c.getIssuerSerialNumber()))
+                .toList();
+
+        List<Certificate> out = new java.util.ArrayList<>();
+        out.addAll(caCerts);
+        out.addAll(eeCerts);
+
+        return out;
+    }
+
 
     @Override
     public boolean isIssuerValid(String issuerSerial, LocalDateTime notBefore, LocalDateTime notAfter) {

@@ -44,8 +44,19 @@ public class FileStorageServiceImpl implements FileStorageService {
         ensureDirectoryExists(baseDir);
 
         String base = baseDir + File.separator + serial;
-
         String certPath = base + ".crt.pem";
+
+        // if it is CSR
+        if (keyPair == null) {
+            // Sačuvaj samo .crt.pem
+            PemUtils.writePem(certificate, certPath);
+
+            // NEMA privatnog ključa, jer CSR user sam zadržava key
+            // NEMA .pub.pem jer CSR sadrži javni ključ, ali ga mi ne ekstrahujemo preko KeyPair-a
+            // Vraćamo FilePaths sa null key path-ovima
+            return new FilePaths(certPath, null, null);
+        }
+
         String privPath = base + ".key.enc";
         String pubPath = base + ".pub.pem";
 

@@ -27,4 +27,6 @@ public class ChildIssueRequestDTO {
 
     public Boolean isCA;                // za intermediate true za end entity false
     public List<String> subjectAltNames; // za end entity po potrebi
+
+    private Long templateId;
 }

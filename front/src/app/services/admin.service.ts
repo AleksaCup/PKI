@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
-import { CertificateDTO } from '../models/pki.models';
+import { CertificateDTO } from '../dto/certificate.dto';
 
 export interface CreateCaUserDTO {
   email: string;

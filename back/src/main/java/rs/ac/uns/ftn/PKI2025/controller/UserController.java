@@ -9,7 +9,7 @@ import rs.ac.uns.ftn.PKI2025.service.UserService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/users")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -20,9 +20,11 @@ public class UserController {
         return ResponseEntity.ok(userService.findAllUsers());
     }
 
-    @GetMapping("/organization/{orgId}")
+    @GetMapping("/organization/{org}")
     public ResponseEntity<List<User>> getUsersByOrganization(@PathVariable String org) {
         return ResponseEntity.ok(userService.findUsersByOrganization(org));
     }
+
+
 }
 

@@ -1,7 +1,14 @@
-// src/app/dto/certificates.dto.ts
+import { CertificateType } from "../models/certificate-type";
+
 export interface CertificateDTO {
   id: number;
-  subject: string;   // npr. "CN=RootCA,O=MyOrg,C=RS"
-  type: 'ROOT' | 'INTERMEDIATE' | 'END_ENTITY';
-  organization: string;
+  serialNumber: string;
+  type: CertificateType;
+  subjectCN: string;
+  issuerCN: string;
+  validFrom: string; // ISO
+  validTo: string;   // ISO
+  organization?: string;
+  ownerId: number;
+  revoked: boolean;
 }
