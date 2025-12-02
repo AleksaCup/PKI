@@ -18,7 +18,7 @@ public final class SecurityUtils {
             return Long.valueOf(user.getUsername());
         }
 
-        // Case 2: principal is a userId string (our JWT case)
+        // Case 2: principal is a userId string
         if (principal instanceof String s) {
             try {
                 return Long.valueOf(s);
