@@ -82,7 +82,7 @@ public class CertificateController {
 
         Long userId = SecurityUtils.extractUserId(auth);
 
-        // 1) ADMIN → vidi sve
+        // 1) ADMIN vidi sve
         if (SecurityUtils.isAdmin(auth)) {
             var all = service.findAll().stream()
                     .map(CertificateDTO::fromEntity)
@@ -90,7 +90,7 @@ public class CertificateController {
             return ResponseEntity.ok(all);
         }
 
-        // 2) CA → vidi samo sertifikate iz svog lanca
+        // 2) CA vidi samo sertifikate iz svog lanca
         if (SecurityUtils.isCa(auth)) {
             var visible = service.findCertificatesVisibleToCA(userId).stream()
                     .map(CertificateDTO::fromEntity)
@@ -98,7 +98,7 @@ public class CertificateController {
             return ResponseEntity.ok(visible);
         }
 
-        // 3) USER → vidi samo svoje sertifikate
+        // 3) USER vidi samo svoje sertifikate
         var mine = service.findByOwnerId(userId).stream()
                 .map(CertificateDTO::fromEntity)
                 .toList();
